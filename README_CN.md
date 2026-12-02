@@ -73,7 +73,7 @@ COM3 换成你电脑上实际的串口。预编译包是用临时密钥签的，
 
 ### 方法二：自己编译（推荐，长期用）
 
-需要 ESP-IDF **v5.4.1**。
+需要 ESP-IDF **v5.5.1**（v5.4.1 也能编，I2C 补丁在 `firmware/i2c-s3/`；v5.5.1 的补丁在 `firmware/i2c-s3-5.5/`，由 `firmware/CMakeLists.txt` 按版本自动选；新装建议直接用 v5.5.1）。注意：5.5.1 移植是这次新加的，沙箱里还没完整编通过（卡在 IDF 子模块下载上），请在 Windows 上实编验证，有报错贴日志。
 
 ```bash
 git clone https://github.com/testfish80/pocket-tank-echoear
@@ -85,6 +85,8 @@ cd pocket-tank-echoear/firmware
 ```bash
 bash ../tools/ota_key.sh
 ```
+
+密钥必须是 **RSA-3072**（`ota_key.sh` 就是按这个生成的：`espsecure.py generate_signing_key --version 2 --scheme rsa3072`）。如果编译到分区表那步报 `espsecure.py sign_data --version 1 ... Incorrect ECDSA private key specified`，不是密钥错了，是构建目录里的 sdkconfig 残留了 ECDSA 签名方案（之前用默认 Build 按钮 / 直接 `idf.py build` 生成的旧 sdkconfig 会盖掉 EchoEar 的配置，`SDKCONFIG_DEFAULTS` 只补缺的项，不改已有的项）。删掉 `sdkconfig`、`build/`、`build-echoear/` 再用下面那条命令重编；`firmware/CMakeLists.txt` 现在也会在配置时把旧的 ECDSA 选项清掉，让 RSA 默认回来。
 
 再编译：
 
@@ -105,7 +107,7 @@ esptool.py --chip esp32s3 -p COM3 write_flash 0x290000 ../model/out/model_q4.bin
 
 #### 用 VS Code 编译
 
-1. 装 VS Code + Espressif 官方 `ESP-IDF` 插件，`Ctrl+Shift+P` → `ESP-IDF: Configure ESP-IDF extension` → Express，选 v5.4.1。
+1. 装 VS Code + Espressif 官方 `ESP-IDF` 插件，`Ctrl+Shift+P` → `ESP-IDF: Configure ESP-IDF extension` → Express，选 **v5.5.1**（已装 v5.4.1 的也能用，插件里切到 v5.5.1 再编）。
 2. 打开文件夹时选 `pocket-tank-echoear\firmware`，**不是仓库根目录**，否则插件认不出工程。
 3. `Ctrl+Shift+P` → `ESP-IDF: Open ESP-IDF Terminal`，在里面跑上面的 `ota_key.sh` 和 `idf.py build` 命令。插件自带的 Build 按钮默认不用 echoear 的配置，直接跑命令最稳。
 4. PowerShell 里没有 `bash`，报 `无法将“bash”识别为 cmdlet` 时，换 VS Code 终端的 Git Bash 再跑；或者在 ESP-IDF 终端里直接跑 `espsecure.py generate_signing_key --version 2 --scheme rsa3072 keys\ota_signing_key.pem`，效果一样。

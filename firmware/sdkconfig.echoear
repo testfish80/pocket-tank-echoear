@@ -15,6 +15,11 @@ CONFIG_POCKET_TANK_ECHOEAR=y
 CONFIG_POCKET_TANK_DISPLAY_ST77916=y
 CONFIG_POCKET_TANK_TOUCH_CST816S=y
 CONFIG_POCKET_TANK_AUDIO_ES8311=y
+# Signing scheme (2026-12-02): the project's key is RSA-3072 (tools/ota_key.sh). Stated here as well as in
+# sdkconfig.defaults, so an EchoEar build is RSA even if the defaults file is skipped; a stale sdkconfig
+# carrying ECDSA_SCHEME is stripped by firmware/CMakeLists.txt at configure time (an ECDSA scheme makes
+# partition_table/CMakeLists.txt sign with `espsecure.py sign_data --version 1`, which refuses an RSA key).
+CONFIG_SECURE_SIGNED_APPS_RSA_SCHEME=y
 CONFIG_ESPTOOLPY_FLASHSIZE_32MB=y
 CONFIG_ESPTOOLPY_FLASHSIZE="32MB"
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions-echoear.csv"

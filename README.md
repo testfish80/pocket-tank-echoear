@@ -109,14 +109,19 @@ board, try the opposite polarity first.
 
 ### Build and flash
 
+ESP-IDF **v5.5.1** for a new setup (v5.4.1 is also still supported; the I2C driver patches live in
+`firmware/i2c-s3/` for 5.4.1 and `firmware/i2c-s3-5.5/` for 5.5.1, picked by `firmware/CMakeLists.txt`).
+Note: the 5.5.1 port is new in this commit and has not yet had a full clean build run — if it fails,
+report the log.
+
 ```bash
-. ~/esp/esp-idf/export.sh
+. ~/esp/esp-idf-v5.5.1/export.sh
 cd firmware
 idf.py -B build-echoear -DSDKCONFIG=build-echoear/sdkconfig \
   -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.echoear;sdkconfig.danmaku" build
 ```
 
-(`idf.py build` takes no `-j` in ESP-IDF 5.4.1; to cap parallelism on a
+(`idf.py build` takes no `-j`; to cap parallelism on a
 small machine use `CMAKE_BUILD_PARALLEL_LEVEL=2`.) The app is 0x271000
 bytes against ota_0's 0x280000 — only 0xf000 (2%) free, so the next feature
 has to earn its kilobytes. Flash: the app to `ota_0` (0x10000), the model `model/out/model_q4.bin` to 0x290000
@@ -126,6 +131,15 @@ required at `firmware/keys/ota_signing_key.pem` — generate a local one with
 `tools/ota_key.sh` for development. **That key is a throwaway: never ship
 it as the release key** (upstream's rule: one key signs every cable build,
 or the tank can never take an update).
+
+The key must be **RSA-3072** (`espsecure.py generate_signing_key --version 2 --scheme rsa3072`,
+what `tools/ota_key.sh` does). If a build fails at the partition table with
+`espsecure.py sign_data --version 1 ... Incorrect ECDSA private key specified`, the build's
+sdkconfig carries the ECDSA signing scheme instead of RSA: that happens when a stale `sdkconfig`
+(made by a plain `idf.py build` or the VS Code Build button, which do not apply the EchoEar
+defaults) is reused — `SDKCONFIG_DEFAULTS` only fills keys a sdkconfig lacks. Delete `sdkconfig`,
+`build/` and `build-echoear/` and run the command above; `firmware/CMakeLists.txt` also strips
+a stale ECDSA choice out of an existing sdkconfig at configure time, so the RSA default comes back.
 
 ### Expected degradations on v1.0 (by design, not bugs)
 

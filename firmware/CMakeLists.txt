@@ -11,6 +11,16 @@ endif()
 if(EXISTS ${PT_SDKCONFIG})
     file(READ ${PT_SDKCONFIG} PT_SDK_OLD)
     string(REGEX REPLACE "\n(# )?CONFIG_(ESP_WIFI_SOFTAP_SUPPORT|ESP_WIFI_ENTERPRISE_SUPPORT|LWIP_IPV6|MBEDTLS_TLS_SERVER_AND_CLIENT|MBEDTLS_TLS_SERVER_ONLY|MBEDTLS_TLS_CLIENT_ONLY|MBEDTLS_TLS_SERVER|MBEDTLS_TLS_CLIENT|ESP_HOSTED_HOST_LOG_LEVEL_[A-Z]+|ESP_HOSTED_HOST_FEAT_WIFI_EXT_ITWT|ESP_HOSTED_DFLT_TASK_FROM_SPIRAM|ESP_HOSTED_HOST_TRANSPORT_RESTART_ON_FAILURE)[= ][^\n]*" "" PT_SDK_NEW "${PT_SDK_OLD}")
+    # (2026-12-02, ESP-IDF 5.5.1) the signing scheme: this project's key is RSA-3072 (tools/ota_key.sh,
+    # sdkconfig.defaults sets CONFIG_SECURE_SIGNED_APPS_RSA_SCHEME=y), but a stale sdkconfig made by a plain
+    # `idf.py build` / the VS Code Build button can carry CONFIG_SECURE_SIGNED_APPS_ECDSA_SCHEME=y instead -
+    # sdkconfig.defaults only fills keys an sdkconfig lacks, so the stale choice wins and the build then fails
+    # at the partition table: partition_table/CMakeLists.txt signs it with `espsecure.py sign_data --version 1`
+    # (the ECDSA-v1 path) and espsecure refuses the RSA key ("Incorrect ECDSA private key specified").
+    # Take the ECDSA choice (and an explicit RSA deselection) out of an existing sdkconfig at every configure;
+    # the defaults put RSA back. A user who really wants ECDSA must change the key too, not just the scheme.
+    string(REGEX REPLACE "\n(# )?CONFIG_SECURE_SIGNED_APPS_ECDSA_SCHEME[= ][^\n]*" "" PT_SDK_NEW "${PT_SDK_NEW}")
+    string(REGEX REPLACE "\n# CONFIG_SECURE_SIGNED_APPS_RSA_SCHEME is not set" "" PT_SDK_NEW "${PT_SDK_NEW}")
     # (0.4.3, 11-24) the radio image's size cuts in sdkconfig.p4radio (silent asserts, no error names): an older RADIO build
     # folder's own values are taken out so the fragment's win. Only there - every other image's sdkconfig is left as it is.
     if("$ENV{PT_P4_RADIO}" STREQUAL "1")
@@ -18,7 +28,7 @@ if(EXISTS ${PT_SDKCONFIG})
     endif()
     if(NOT PT_SDK_NEW STREQUAL PT_SDK_OLD)
         file(WRITE ${PT_SDKCONFIG} "${PT_SDK_NEW}")
-        message(STATUS "pocket-tank: the 0.4.2 Wi-Fi/TLS trims applied to ${PT_SDKCONFIG}")
+        message(STATUS "pocket-tank: the 0.4.2 Wi-Fi/TLS trims (and the RSA signing-scheme trim) applied to ${PT_SDKCONFIG}")
     endif()
 endif()
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
@@ -58,6 +68,11 @@ endif()
 # from upstream (a NACK's wait bounded, a timed-out read's leftovers cleared - the watch's 20 s stall and the bowl's
 # crash, 11-25) and a software bus clear for the guard. A copy of 5.4.1's own files: an ESP32-S3 build takes it, and
 # on any IDF but 5.4.1 stops here (port the patches first). The big screens (esp32p4, IDF 5.5) never take it.
+# (2026-12-02, ESP-IDF 5.5.1) the patches are now ported to 5.5.1 in i2c-s3-5.5/esp_driver_i2c (same (a)-(d),
+# re-applied onto 5.5.1's stock driver: s_i2c_hw_fsm_reset gained a clear_bus argument, the status is atomic
+# in more places, the ISR is I2C_MASTER_ISR_ATTR; 5.5.1 stock still has the unbounded NACK wait and still
+# lacks (b)/(c), so the port is not a copy of the 5.4.1 file). 5.4.1 keeps i2c-s3, 5.5.1 takes i2c-s3-5.5,
+# anything else still stops here. The big screens (esp32p4, IDF 5.5) never take either.
 # -DPT_I2C_STOCK=1: the stock driver (the bench's control, docs/i2c-044-bench.md), never for release. A cache variable,
 # not the environment (the integration review of rel-0.4.4): a build folder reconfigures when it changes, and
 # tools/flash*.sh pass it every build (0 unless set); the image says STOCK I2C DRIVER at boot, and the release
@@ -67,11 +82,14 @@ set(PT_I2C_FAULT OFF CACHE BOOL "director i2cfault built in (bench builds only)"
 if(IDF_TARGET STREQUAL "esp32s3")
     if(PT_I2C_STOCK)
         message(WARNING "pocket-tank: PT_I2C_STOCK - the STOCK I2C driver (a bench control build, not for release)")
-    elseif(NOT (IDF_VERSION_MAJOR EQUAL 5 AND IDF_VERSION_MINOR EQUAL 4 AND IDF_VERSION_PATCH EQUAL 1))
-        message(FATAL_ERROR "pocket-tank: i2c-s3/esp_driver_i2c is ESP-IDF 5.4.1's driver; this is ${IDF_VERSION_MAJOR}.${IDF_VERSION_MINOR}.${IDF_VERSION_PATCH} - port its patches first (or -DPT_I2C_STOCK=1 for a bench control)")
-    else()
+    elseif(IDF_VERSION_MAJOR EQUAL 5 AND IDF_VERSION_MINOR EQUAL 4 AND IDF_VERSION_PATCH EQUAL 1)
         list(APPEND EXTRA_COMPONENT_DIRS "${CMAKE_CURRENT_LIST_DIR}/i2c-s3")
         idf_build_set_property(COMPILE_DEFINITIONS "PT_I2C_PATCHED=1" APPEND)
+    elseif(IDF_VERSION_MAJOR EQUAL 5 AND IDF_VERSION_MINOR EQUAL 5 AND IDF_VERSION_PATCH EQUAL 1)
+        list(APPEND EXTRA_COMPONENT_DIRS "${CMAKE_CURRENT_LIST_DIR}/i2c-s3-5.5")
+        idf_build_set_property(COMPILE_DEFINITIONS "PT_I2C_PATCHED=1" APPEND)
+    else()
+        message(FATAL_ERROR "pocket-tank: i2c-s3/esp_driver_i2c is ESP-IDF 5.4.1's driver (i2c-s3-5.5 is 5.5.1's); this is ${IDF_VERSION_MAJOR}.${IDF_VERSION_MINOR}.${IDF_VERSION_PATCH} - port its patches first (or -DPT_I2C_STOCK=1 for a bench control)")
     endif()
 endif()
 project(pocket_tank)

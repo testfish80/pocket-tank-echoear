@@ -63,7 +63,8 @@ def name_of(board):
 # 0.4.4 (the I2C fix; the integration review of rel-0.4.4): a release image must carry the PATCHED I2C driver and must
 # not carry the bench's fault command. The patched driver's marker string (firmware/i2c-s3/esp_driver_i2c/i2c_master.c
 # pt_i2c_patched_marker, logged at boot by i2c_guard.c) is required; the fault command's log lines ("i2cfault:") refuse.
-I2C_PATCHED_MARK = b"PT-I2C-PATCHED-5.4.1"
+# (2026-12-02) the 5.5.1 port (firmware/i2c-s3-5.5) carries its own marker; either version's mark counts.
+I2C_PATCHED_MARKS = (b"PT-I2C-PATCHED-5.4.1", b"PT-I2C-PATCHED-5.5.1")
 I2C_FAULT_MARK = b"i2cfault:"
 def check_release_image(path):
     """exits unless the app image is fit to ship: the patched I2C driver in, the bench's fault command out"""
@@ -71,5 +72,5 @@ def check_release_image(path):
         data = f.read()
     if I2C_FAULT_MARK in data:
         sys.exit(f"{path}: a BENCH build (the i2cfault command is in it: -DPT_I2C_FAULT=1) - never a release image")
-    if I2C_PATCHED_MARK not in data:
-        sys.exit(f"{path}: no patched I2C driver in it (built with -DPT_I2C_STOCK=1, or not on ESP-IDF 5.4.1) - never a release image")
+    if not any(mark in data for mark in I2C_PATCHED_MARKS):
+        sys.exit(f"{path}: no patched I2C driver in it (built with -DPT_I2C_STOCK=1, or not on a supported ESP-IDF version) - never a release image")
