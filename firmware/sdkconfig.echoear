@@ -16,10 +16,18 @@ CONFIG_POCKET_TANK_DISPLAY_ST77916=y
 CONFIG_POCKET_TANK_TOUCH_CST816S=y
 CONFIG_POCKET_TANK_AUDIO_ES8311=y
 # Signing scheme (2026-12-02): the project's key is RSA-3072 (tools/ota_key.sh). Stated here as well as in
-# sdkconfig.defaults, so an EchoEar build is RSA even if the defaults file is skipped; a stale sdkconfig
-# carrying ECDSA_SCHEME is stripped by firmware/CMakeLists.txt at configure time (an ECDSA scheme makes
-# partition_table/CMakeLists.txt sign with `espsecure.py sign_data --version 1`, which refuses an RSA key).
+# sdkconfig.defaults, so an EchoEar build is RSA even if the defaults file is skipped. The ECDSA choices are
+# disabled explicitly: SECURE_SIGNED_APPS_SCHEME is a Kconfig choice, and if the target falls back to esp32
+# (VS Code / IDF_TARGET env) the RSA option is unavailable and Kconfig silently falls back to the first
+# choice, ECDSA - which makes partition_table/CMakeLists.txt sign with `espsecure.py sign_data --version 1`
+# (the ECDSA-v1 path) and espsecure refuses the RSA key ("Incorrect ECDSA private key specified").
+# A stale sdkconfig is NOT stripped by firmware/CMakeLists.txt any more (that ran before project(), when a
+# clean build has no sdkconfig yet); instead CMakeLists.txt fails the build at configure time if ECDSA
+# is selected, and the build command must pass -DIDF_TARGET=esp32s3 (see README).
+CONFIG_IDF_TARGET="esp32s3"
 CONFIG_SECURE_SIGNED_APPS_RSA_SCHEME=y
+# CONFIG_SECURE_SIGNED_APPS_ECDSA_SCHEME is not set
+# CONFIG_SECURE_SIGNED_APPS_ECDSA_V2_SCHEME is not set
 CONFIG_ESPTOOLPY_FLASHSIZE_32MB=y
 CONFIG_ESPTOOLPY_FLASHSIZE="32MB"
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions-echoear.csv"

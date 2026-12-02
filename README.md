@@ -117,9 +117,16 @@ report the log.
 ```bash
 . ~/esp/esp-idf-v5.5.1/export.sh
 cd firmware
-idf.py -B build-echoear -DSDKCONFIG=build-echoear/sdkconfig \
+idf.py -B build-echoear -DIDF_TARGET=esp32s3 -DSDKCONFIG=build-echoear/sdkconfig \
   -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.echoear;sdkconfig.danmaku" build
 ```
+
+`-DIDF_TARGET=esp32s3` is mandatory, not optional: without it VS Code / the
+environment can leave the target at esp32, where the RSA signing option is
+unavailable and Kconfig silently falls back to ECDSA, which then fails at the
+partition table with `Incorrect ECDSA private key specified` for this project's
+RSA-3072 key. `firmware/CMakeLists.txt` now warns on a wrong IDF_TARGET and
+fails the configure if ECDSA is selected.
 
 (`idf.py build` takes no `-j`; to cap parallelism on a
 small machine use `CMAKE_BUILD_PARALLEL_LEVEL=2`.) The app is 0x271000

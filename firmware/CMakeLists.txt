@@ -11,16 +11,14 @@ endif()
 if(EXISTS ${PT_SDKCONFIG})
     file(READ ${PT_SDKCONFIG} PT_SDK_OLD)
     string(REGEX REPLACE "\n(# )?CONFIG_(ESP_WIFI_SOFTAP_SUPPORT|ESP_WIFI_ENTERPRISE_SUPPORT|LWIP_IPV6|MBEDTLS_TLS_SERVER_AND_CLIENT|MBEDTLS_TLS_SERVER_ONLY|MBEDTLS_TLS_CLIENT_ONLY|MBEDTLS_TLS_SERVER|MBEDTLS_TLS_CLIENT|ESP_HOSTED_HOST_LOG_LEVEL_[A-Z]+|ESP_HOSTED_HOST_FEAT_WIFI_EXT_ITWT|ESP_HOSTED_DFLT_TASK_FROM_SPIRAM|ESP_HOSTED_HOST_TRANSPORT_RESTART_ON_FAILURE)[= ][^\n]*" "" PT_SDK_NEW "${PT_SDK_OLD}")
-    # (2026-12-02, ESP-IDF 5.5.1) the signing scheme: this project's key is RSA-3072 (tools/ota_key.sh,
-    # sdkconfig.defaults sets CONFIG_SECURE_SIGNED_APPS_RSA_SCHEME=y), but a stale sdkconfig made by a plain
-    # `idf.py build` / the VS Code Build button can carry CONFIG_SECURE_SIGNED_APPS_ECDSA_SCHEME=y instead -
-    # sdkconfig.defaults only fills keys an sdkconfig lacks, so the stale choice wins and the build then fails
-    # at the partition table: partition_table/CMakeLists.txt signs it with `espsecure.py sign_data --version 1`
-    # (the ECDSA-v1 path) and espsecure refuses the RSA key ("Incorrect ECDSA private key specified").
-    # Take the ECDSA choice (and an explicit RSA deselection) out of an existing sdkconfig at every configure;
-    # the defaults put RSA back. A user who really wants ECDSA must change the key too, not just the scheme.
-    string(REGEX REPLACE "\n(# )?CONFIG_SECURE_SIGNED_APPS_ECDSA_SCHEME[= ][^\n]*" "" PT_SDK_NEW "${PT_SDK_NEW}")
-    string(REGEX REPLACE "\n# CONFIG_SECURE_SIGNED_APPS_RSA_SCHEME is not set" "" PT_SDK_NEW "${PT_SDK_NEW}")
+    # NOTE (2026-12-02, IDF 5.5.1): no signing-scheme strip lives here any more.
+    # The e92242f version stripped CONFIG_SECURE_SIGNED_APPS_ECDSA_SCHEME from an
+    # existing sdkconfig at configure time, but a clean build has no sdkconfig yet
+    # when this runs (kconfgen creates it inside project()), so the strip never
+    # fired and the build still failed at the partition table. The scheme is now
+    # locked in sdkconfig.defaults / sdkconfig.echoear (RSA on, ECDSA off) and
+    # guarded below: a wrong IDF_TARGET warns here, a selected ECDSA fails the
+    # configure outright instead of failing at step ~643.
     # (0.4.3, 11-24) the radio image's size cuts in sdkconfig.p4radio (silent asserts, no error names): an older RADIO build
     # folder's own values are taken out so the fragment's win. Only there - every other image's sdkconfig is left as it is.
     if("$ENV{PT_P4_RADIO}" STREQUAL "1")
@@ -28,8 +26,14 @@ if(EXISTS ${PT_SDKCONFIG})
     endif()
     if(NOT PT_SDK_NEW STREQUAL PT_SDK_OLD)
         file(WRITE ${PT_SDKCONFIG} "${PT_SDK_NEW}")
-        message(STATUS "pocket-tank: the 0.4.2 Wi-Fi/TLS trims (and the RSA signing-scheme trim) applied to ${PT_SDKCONFIG}")
+        message(STATUS "pocket-tank: the 0.4.2 Wi-Fi/TLS trims applied to ${PT_SDKCONFIG}")
     endif()
+endif()
+# (2026-12-02, IDF 5.5.1) signing-scheme guard: the project's key is RSA-3072, and if the target falls
+# back to esp32 (VS Code / IDF_TARGET env) the RSA option is unavailable and Kconfig silently picks ECDSA,
+# which fails at the partition table. Warn here, fail loudly after project() instead of at step ~643.
+if(DEFINED ENV{IDF_TARGET} AND NOT "$ENV{IDF_TARGET}" STREQUAL "esp32s3")
+    message(WARNING "pocket-tank: environment IDF_TARGET=$ENV{IDF_TARGET}, EchoEar needs esp32s3 - pass -DIDF_TARGET=esp32s3 (or idf.py set-target esp32s3) or the signing scheme falls back to ECDSA")
 endif()
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 # the build id: the commit's short hash (+ "-dirty"), never a tag - the
@@ -93,6 +97,12 @@ if(IDF_TARGET STREQUAL "esp32s3")
     endif()
 endif()
 project(pocket_tank)
+# (2026-12-02, IDF 5.5.1) ECDSA was selected: the RSA key cannot sign it (see the
+# warning above). Delete build-echoear, run `idf.py set-target esp32s3`, and rebuild
+# with -DIDF_TARGET=esp32s3 - a user who really wants ECDSA must change the key too.
+if(CONFIG_SECURE_SIGNED_APPS_ECDSA_SCHEME)
+    message(FATAL_ERROR "pocket-tank: CONFIG_SECURE_SIGNED_APPS_ECDSA_SCHEME is selected (IDF_TARGET=${CONFIG_IDF_TARGET}) but this project's key is RSA-3072 - run `idf.py set-target esp32s3` and rebuild with -DIDF_TARGET=esp32s3")
+endif()
 # THE RADIO'S ROOM (0.4.3, Strato 11-23: the big screens ship with the tank link): the hosted stack and the Wi-Fi it
 # rides on are compiled for size in the radio image only - the tank's own code keeps -O2 (CONFIG_COMPILER_OPTIMIZATION_PERF),
 # and every other image, the plain P4's too, is built as it was. Without this the radio image was 0x281000 B, 4 KB past

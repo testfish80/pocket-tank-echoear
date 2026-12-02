@@ -10,6 +10,7 @@
  *
  * A measuring tool, not the link: nothing here touches the tank. */
 #include <string.h>
+#include "esp_idf_version.h"
 #include "esp_log.h"
 #include "esp_wifi.h"
 #include "esp_now.h"
@@ -70,10 +71,19 @@ static void on_recv(const esp_now_recv_info_t *info, const uint8_t *data, int le
     portEXIT_CRITICAL(&s_mux);
 }
 
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 5, 0)
+/* IDF 5.5: esp_now_send_cb_t is (const esp_now_send_info_t *, status) -
+ * the old (const uint8_t *mac, status) no longer compiles (-Werror). */
+static void on_sent(const esp_now_send_info_t *tx_info, esp_now_send_status_t st) {
+    (void)tx_info;
+    if (st == ESP_NOW_SEND_SUCCESS) s_tx_ok++; else s_tx_fail++;
+}
+#else
 static void on_sent(const uint8_t *mac, esp_now_send_status_t st) {
     (void)mac;
     if (st == ESP_NOW_SEND_SUCCESS) s_tx_ok++; else s_tx_fail++;
 }
+#endif
 
 static void beacon(void *arg) {
     (void)arg;

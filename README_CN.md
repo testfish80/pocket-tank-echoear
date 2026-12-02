@@ -86,12 +86,12 @@ cd pocket-tank-echoear/firmware
 bash ../tools/ota_key.sh
 ```
 
-密钥必须是 **RSA-3072**（`ota_key.sh` 就是按这个生成的：`espsecure.py generate_signing_key --version 2 --scheme rsa3072`）。如果编译到分区表那步报 `espsecure.py sign_data --version 1 ... Incorrect ECDSA private key specified`，不是密钥错了，是构建目录里的 sdkconfig 残留了 ECDSA 签名方案（之前用默认 Build 按钮 / 直接 `idf.py build` 生成的旧 sdkconfig 会盖掉 EchoEar 的配置，`SDKCONFIG_DEFAULTS` 只补缺的项，不改已有的项）。删掉 `sdkconfig`、`build/`、`build-echoear/` 再用下面那条命令重编；`firmware/CMakeLists.txt` 现在也会在配置时把旧的 ECDSA 选项清掉，让 RSA 默认回来。
+密钥必须是 **RSA-3072**（`ota_key.sh` 就是按这个生成的：`espsecure.py generate_signing_key --version 2 --scheme rsa3072`）。如果编译到分区表那步报 `espsecure.py sign_data --version 1 ... Incorrect ECDSA private key specified`，不是密钥错了，是目标芯片被带成了 esp32（VS Code / IDF_TARGET 环境变量）：esp32 上 RSA 选项不可用，Kconfig 会静默回退到 ECDSA。先 `idf.py set-target esp32s3`，再用下面那条带 `-DIDF_TARGET=esp32s3` 的命令重编；`sdkconfig.defaults` / `sdkconfig.echoear` 里现在显式关掉了 ECDSA，`firmware/CMakeLists.txt` 选错 ECDSA 时直接在配置阶段报错，不会等到分区表那步才挂。
 
 再编译：
 
 ```bash
-idf.py -B build-echoear -DSDKCONFIG=build-echoear/sdkconfig -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.echoear;sdkconfig.danmaku" build
+idf.py -B build-echoear -DIDF_TARGET=esp32s3 -DSDKCONFIG=build-echoear/sdkconfig -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.echoear;sdkconfig.danmaku" build
 ```
 
 编译通过后烧录：

@@ -46,6 +46,14 @@ CONFIG_ESP_HTTPS_OTA_ALLOW_HTTP=n
 CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
 CONFIG_SECURE_SIGNED_APPS_NO_SECURE_BOOT=y
 CONFIG_SECURE_SIGNED_APPS_RSA_SCHEME=y
+# (2026-12-02, IDF 5.5.1) the ECDSA choices are disabled explicitly, not just
+# left out: SECURE_SIGNED_APPS_SCHEME is a Kconfig choice, and if the target
+# falls back to esp32 (VS Code / IDF_TARGET env) the RSA option is unavailable
+# and Kconfig silently falls back to the first choice, ECDSA - which then fails
+# the partition-table sign with "Incorrect ECDSA private key specified" for
+# this project's RSA-3072 key. Disabling ECDSA here makes that fall-back loud.
+# CONFIG_SECURE_SIGNED_APPS_ECDSA_SCHEME is not set
+# CONFIG_SECURE_SIGNED_APPS_ECDSA_V2_SCHEME is not set
 CONFIG_SECURE_SIGNED_ON_UPDATE_NO_SECURE_BOOT=y
 CONFIG_SECURE_BOOT_BUILD_SIGNED_BINARIES=y
 CONFIG_SECURE_BOOT_SIGNING_KEY="keys/ota_signing_key.pem"
