@@ -11,10 +11,12 @@
  * Apache-2.0, kept verbatim with its SPDX header) — the panel model is the
  * same on v1.0 and v1.2.
  *
- * LCD_RST polarity: UNVERIFIED on v1.0 hardware. v1.2 drives reset through an
- * inverting FET (GPIO high = reset active), and the v1.0 FPC interface is the
- * same, so this port follows the BSP: flags.reset_active_high = 1. If the
- * glass stays black on the real board, try the opposite polarity first.
+ * LCD_RST polarity: v1.0 hardware, verified 2026-12-02 on the real board.
+ * reset_active_high = 1 (the v1.2 BSP's value, via its inverting FET) left the
+ * panel held in reset: backlight on, panel up logged, frames flushed, but the
+ * glass stayed black - and the CST816S touch, which shares the LCD's reset
+ * line (GPIO3), never answered I2C either (Read ID failed), while the ES7210
+ * (0x40) and ES8311 (0x18) on the same I2C bus did. Flipping to 0 fixed both.
  *
  * The flush is synchronous (no flush task): a stripe at a time, straight
  * from the PSRAM framebuffer. board_is_round() is true — the world IS the
@@ -199,11 +201,11 @@ bool display_port_init(void) {
     const st77916_vendor_config_t vendor = { .init_cmds = disp_init_data,
         .init_cmds_size = sizeof disp_init_data / sizeof disp_init_data[0],
         .flags = { .use_qspi_interface = 1 } };
-    /* reset_active_high = 1 follows the BSP (v1.2 drives reset through an
-     * inverting FET; the v1.0 FPC interface is the same) — UNVERIFIED on v1.0
-     * hardware: a black glass is the first thing to try the other way. */
+    /* reset_active_high = 0 on v1.0 hardware (verified 2026-12-02): the v1.2 BSP's
+     * 1 held the panel in reset - black glass, and the CST816S (shared reset
+     * line) never answered I2C. v1.0 has no inverting FET on this line. */
     const esp_lcd_panel_dev_config_t pcfg = { .reset_gpio_num = EE_PIN_LCD_RST,
-        .flags.reset_active_high = 1, .rgb_ele_order = LCD_RGB_ELEMENT_ORDER_RGB,
+        .flags.reset_active_high = 0, .rgb_ele_order = LCD_RGB_ELEMENT_ORDER_RGB,
         .bits_per_pixel = 16, .vendor_config = (void *)&vendor };
     ESP_ERROR_CHECK(esp_lcd_new_panel_st77916(s_io, &pcfg, &s_panel));
     gpio_sleep_sel_dis(EE_PIN_LCD_RST);   /* the reset line keeps its level through the sleep grace's light sleep */
@@ -234,7 +236,7 @@ void display_port_wake(void) {
 void display_port_deep_sleep_pins(bool tp_awake_high) {
     (void)tp_awake_high;   /* the touch chip shares the LCD's reset line: it is held with the panel */
     gpio_reset_pin(EE_PIN_LCD_RST); gpio_set_direction(EE_PIN_LCD_RST, GPIO_MODE_OUTPUT);
-    gpio_set_level(EE_PIN_LCD_RST, 1); gpio_hold_en(EE_PIN_LCD_RST);
+    gpio_set_level(EE_PIN_LCD_RST, 0); gpio_hold_en(EE_PIN_LCD_RST);   /* reset active-low on v1.0: 0 holds it in reset */
     gpio_reset_pin(EE_PIN_LCD_CS); gpio_set_direction(EE_PIN_LCD_CS, GPIO_MODE_OUTPUT);
     gpio_set_level(EE_PIN_LCD_CS, 1); gpio_hold_en(EE_PIN_LCD_CS);
 }
