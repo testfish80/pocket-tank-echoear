@@ -42,3 +42,4 @@ sim/build-arm*/
 
 # echoear build dir (228M, do not commit)
 firmware/build-echoear/
+build-echoear-5.5.1/
