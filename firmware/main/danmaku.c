@@ -45,6 +45,9 @@ static danmaku_stats_t s_st;
 static char s_token[DANMAKU_TOKEN_MAX + 1];   /* 内存缓存；空串 = 免鉴权 */
 static char s_mqtt[DANMAKU_MQTT_MAX + 1];     /* 内存缓存；空串 = 不启动 */
 static TickType_t s_last_startle;      /* 上次惊吓的 tick（节流 10 s 用） */
+static TickType_t s_last_trim;         /* 上次修剪的 tick（节流 10 s 用） */
+static TickType_t s_last_wipe;         /* 上次擦玻璃的 tick（节流 10 s 用） */
+static TickType_t s_last_light;        /* 上次开关灯的 tick（节流 10 s 用） */
 
 /* ---- 限流（§5）：最近 32 用户环形表 + 全局 1 s 固定窗口 ---- */
 #define DANMAKU_USERS 32
@@ -350,6 +353,9 @@ bool danmaku_init(tank_t *t) {
     cfg_load();
     s_tank = t;
     s_last_startle = 0;
+    s_last_trim = 0;
+    s_last_wipe = 0;
+    s_last_light = 0;
     s_win_start = xTaskGetTickCount();
     s_inited = true;
     ESP_LOGI(TAG, "init: queue %d, token %s, mqtt %s",
@@ -416,8 +422,41 @@ static void apply_startle(tank_t *t) {
     s_last_startle = now;
 }
 
+static void apply_trim(tank_t *t) {
+    TickType_t now = xTaskGetTickCount();
+    if (s_last_trim && now - s_last_trim < pdMS_TO_TICKS(10000)) {
+        s_st.trim_throttled++;
+        ESP_LOGW(TAG, "trim throttled (10 s)");
+        return;
+    }
+    tank_danmaku_trim(t);
+    s_last_trim = now;
+}
+
+static void apply_wipe(tank_t *t) {
+    TickType_t now = xTaskGetTickCount();
+    if (s_last_wipe && now - s_last_wipe < pdMS_TO_TICKS(10000)) {
+        s_st.wipe_throttled++;
+        ESP_LOGW(TAG, "wipe throttled (10 s)");
+        return;
+    }
+    tank_danmaku_wipe(t);
+    s_last_wipe = now;
+}
+
+static void apply_light(tank_t *t, bool on) {
+    TickType_t now = xTaskGetTickCount();
+    if (s_last_light && now - s_last_light < pdMS_TO_TICKS(10000)) {
+        s_st.light_throttled++;
+        ESP_LOGW(TAG, "light throttled (10 s)");
+        return;
+    }
+    if (on != !tank_light_off(t)) tank_toggle_light(t);   /* only flip when it changes the state */
+    s_last_light = now;
+}
+
 static void apply_one(tank_t *t, const danmaku_msg_t *m) {
-    /* 顺序：喂食 > 惊吓 > gift/like > follow/member > 普通 chat */
+    /* 顺序：喂食 > 惊吓 > 修剪 > 擦玻璃 > 开关灯 > gift/like > follow/member > 普通 chat */
     if (has_substr(m->content, "喂食") || has_substr(m->content, "吃饭") ||
         has_substr(m->content, "饲料")) {
         tank_feed(t, rand_x(t, TANK_FX0 + 25, TANK_FX1 - 25), 3);
@@ -425,6 +464,24 @@ static void apply_one(tank_t *t, const danmaku_msg_t *m) {
     }
     if (has_substr(m->content, "吓") || has_substr(m->content, "跑") || has_bang2(m->content)) {
         apply_startle(t);
+        return;
+    }
+    if (has_substr(m->content, "剪草") || has_substr(m->content, "修剪") ||
+        has_substr(m->content, "除草") || has_substr(m->content, "剪水草")) {
+        apply_trim(t);
+        return;
+    }
+    if (has_substr(m->content, "擦玻璃") || has_substr(m->content, "擦一擦") ||
+        has_substr(m->content, "清藻") || has_substr(m->content, "擦藻")) {
+        apply_wipe(t);
+        return;
+    }
+    if (has_substr(m->content, "开灯") || has_substr(m->content, "亮灯")) {
+        apply_light(t, true);
+        return;
+    }
+    if (has_substr(m->content, "关灯") || has_substr(m->content, "熄灯")) {
+        apply_light(t, false);
         return;
     }
     switch (m->type) {

@@ -47,6 +47,9 @@ typedef struct {
     uint32_t dropped_full;    /* 队列满丢的 */
     uint32_t applied;         /* 被 tank_task 消费掉的 */
     uint32_t startle_throttled; /* 惊吓节流丢的（10 s 内重复惊吓） */
+    uint32_t trim_throttled;    /* 修剪节流丢的（10 s 内重复修剪） */
+    uint32_t wipe_throttled;    /* 擦玻璃节流丢的（10 s 内重复擦玻璃） */
+    uint32_t light_throttled;   /* 开关灯节流丢的（10 s 内重复开关灯） */
 } danmaku_stats_t;
 
 /* ---- 生命周期 ----

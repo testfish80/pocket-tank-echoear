@@ -4105,6 +4105,24 @@ void tank_toggle_light(tank_t *t) {
     else t->light_on = !t->light_on;
 }
 
+void tank_danmaku_trim(tank_t *t) {
+    /* one horizontal slash 140 px above the sand: any frond taller than
+       that is cut to the line (veg_cut pays the inches, as a finger's slash
+       does); short grass is untouched, so spamming it farms nothing */
+    float y = TANK_BOT - 140;
+    int cuts = veg_cut(t, TANK_FX0 + 25, y, TANK_FX1 - 25, y, false, 0);
+    if (cuts) { t->trims++; tank_emit(TEV_SNIP, -1); }
+}
+
+void tank_danmaku_wipe(tank_t *t) {
+    /* three horizontal bands across the glass: a finger's wipe, three
+       strokes at once (wipe_algae counts the cleaned cells, as usual) */
+    wipe_algae(t, TANK_FX0, 120, TANK_FX1, 120);
+    wipe_algae(t, TANK_FX0, 220, TANK_FX1, 220);
+    wipe_algae(t, TANK_FX0, 320, TANK_FX1, 320);
+    tank_emit(TEV_WIPE, -1);
+}
+
 void tank_light_auto(tank_t *t) { t->light_override = false; }
 bool tank_light_off(const tank_t *t) {       /* (0.4.2) tank.h: night, or a boot's dark before its first tick */
     return t->night || (!t->light_override && !t->hold_light && !t->light_auto && t->light_manual_off);
