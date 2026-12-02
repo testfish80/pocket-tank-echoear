@@ -397,6 +397,8 @@ static bool st712x_read(uint16_t *x, uint16_t *y) {
 #endif
 #endif
 /* one read of the glass, whichever chip: true while a finger is down, in panel px */
+/* the EchoEar v1.0's CST816S touch: INT on GPIO 10, active low */
+#define EE_PIN_TOUCH_INT 10
 static bool panel_read(uint16_t *x, uint16_t *y) {
 #ifdef TOUCH_P4
     if (s_gt) return gt911_read(x, y);
@@ -407,6 +409,11 @@ static bool panel_read(uint16_t *x, uint16_t *y) {
     if (s_cst) return cst9217_read(x, y);
     if (s_ft) return ft3168_read(x, y);
     if (!s_tp) return false;
+#ifndef TOUCH_PORT_HOST
+    if (board_is_echoear() && gpio_get_level(EE_PIN_TOUCH_INT) != 0) return false;   /* (2026-12-02: the CST816S sleeps after ~10 s with no finger, and
+        asleep it NACKs every I2C read - the log filled with read failures. INT (GPIO 10, active low) only drops for a real touch, which
+        wakes the chip, so read only then; idle frames do no I2C at all.) */
+#endif
     uint16_t st[1]; uint8_t n = 0;
     esp_lcd_touch_read_data(s_tp);
     if (!esp_lcd_touch_get_coordinates(s_tp, x, y, st, &n, 1) || n == 0) return false;
@@ -418,8 +425,16 @@ static bool panel_read(uint16_t *x, uint16_t *y) {
  * LCD's reset line, so RST = NC here: the display port's reset already woke
  * it). Read through Espressif's esp_lcd_touch_cst816s driver, polled like
  * the 1.8's V2 board; panel px are 360x360 and go through the display port's
- * view (display_port_panel_to_tank) by the round branch in map_touch below. */
+ * view (display_port_panel_to_tank) by the round branch in map_touch below.
+ * INT is read by panel_read: the chip sleeps when idle and only INT drops
+ * for a touch, so the I2C read is gated on it (2026-12-02). */
 static bool cst816s_init(void) {
+#ifndef TOUCH_PORT_HOST
+    gpio_config_t int_cfg = { .pin_bit_mask = 1ULL << EE_PIN_TOUCH_INT, .mode = GPIO_MODE_INPUT,
+        .pull_up_en = GPIO_PULLUP_ENABLE, .intr_type = GPIO_INTR_DISABLE };
+    gpio_config(&int_cfg);
+    ESP_LOGI(TAG, "CST816S INT GPIO %d level %d at init", EE_PIN_TOUCH_INT, gpio_get_level(EE_PIN_TOUCH_INT));
+#endif
     esp_lcd_panel_io_handle_t io;
     esp_lcd_panel_io_i2c_config_t io_cfg = ESP_LCD_TOUCH_IO_I2C_CST816S_CONFIG();
     io_cfg.dev_addr = I2C_ADDR_CST816; io_cfg.scl_speed_hz = 400000;
