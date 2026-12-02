@@ -1,0 +1,20 @@
+# the ECHOEAR build (ESP32-S3-BOX-3, EchoEar v1.0): on top of sdkconfig.defaults
+#   idf.py -B <dir> -DSDKCONFIG=<dir>/sdkconfig -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.echoear;sdkconfig.danmaku" build
+# Pins (SCH V1_0 + v1.0 guide + xiaozhi v1.0 branch; esp-bsp master is v1.2, do not copy it):
+#   LCD ST77916 QSPI 360x360: PCLK 18, DATA0 46, DATA1 13, DATA2 11, DATA3 12, DC 45, CS 14,
+#   RST 3, BLK 44, TE 8, EN 9 (low enables LCD/SD). Touch CST816S 0x15, INT 10, RST shared.
+#   I2C SCL 1, SDA 2. Audio v1.0: MCLK 42, BCK 40, WS 39, DOUT 41, DIN 15, PA 4.
+#   SD D0 17, CMD 38, CLK 16, EN 9. IMU BMI270 INT1 21 (no driver: orientation fixed).
+# PSRAM: the v1.0 guide says N32R16V (16 MB PSRAM) but the v1.0 schematic's module
+# symbol says WROOM-1-N32R8 (8 MB PSRAM). Flash is 32 MB on both. IDF auto-detects
+# the PSRAM size at boot (no Kconfig size to set); this build is designed to the
+# 8 MB lower bound - Pocket Tank only ever required 8 MB. Confirm the fitted
+# module from the silkscreen / `esptool flash_id`. See the README's EchoEar section.
+CONFIG_POCKET_TANK_ROUND=y
+CONFIG_POCKET_TANK_ECHOEAR=y
+CONFIG_POCKET_TANK_DISPLAY_ST77916=y
+CONFIG_POCKET_TANK_TOUCH_CST816S=y
+CONFIG_POCKET_TANK_AUDIO_ES8311=y
+CONFIG_ESPTOOLPY_FLASHSIZE_32MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="32MB"
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions-echoear.csv"

@@ -1,0 +1,45 @@
+# sdkconfig.danmaku — 弹幕 / WiFi 常驻的 sdkconfig 增量（EchoEar 移植）
+#
+# 用法（EchoEar 构建，与 sdkconfig.defaults、sdkconfig.echoear 一起叠加）：
+#   idf.py -B build-echoear -DSDKCONFIG=build-echoear/sdkconfig \
+#     -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.echoear;sdkconfig.danmaku" build
+# 本文件只列“与上游现状不同的项”，其余沿用 sdkconfig.defaults。
+# 每一项的依据见 DESIGN.md §8；带“待实测”的项不要直接当定值写进发布说明。
+
+# --- esp_http_server：IDF 组件，加进 main/CMakeLists.txt 的 REQ 即启用，
+#     无 Kconfig 总开关；以下只是把默认值写出来，提醒移植时核对 ---
+# 注意：HTTPD_MAX_URI_HANDLERS / HTTPD_MAX_OPEN_SOCKETS 在 IDF 5.4.1 里不是
+# Kconfig（写进 sdkconfig 会报 unknown symbol）——它们是 httpd_config_t 的
+# 运行时字段，见 danmaku.c 的 danmaku_start_server()：max_open_sockets=4，
+# max_uri_handlers 用默认 8（本服务只注册 4 个 handler）。
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=512
+CONFIG_HTTPD_ERR_RESP_NO_DELAY=y
+# WebSocket（/ws/danmaku）: IDF 5.4.1 里 HTTPD_WS_SUPPORT 默认 n，草稿漏了它——
+# 不开它，esp_http_server.h 里整个 WS 段（httpd_ws_frame_t、httpd_ws_recv_frame、
+# httpd_uri_t.is_websocket）都不存在，danmaku.c 编不过。
+CONFIG_HTTPD_WS_SUPPORT=y
+
+# --- MQTT：esp-mqtt（IDF 5.4.1 in-tree 组件），同样加 REQ 即启用 ---
+# 默认不开 MQTT 客户端（danmaku.c 里 DANMAKU_MQTT 未定义
+# 时 mqtt_start() 是空函数）。要编译进 MQTT，在移植工程的
+# main/CMakeLists.txt 里加 target_compile_definitions(... DANMAKU_MQTT=1)，
+# 不要往 sdkconfig 写不存在的 CONFIG_ 符号。
+# 只在配 mqtts:// 时需要 TLS；默认不改 MBEDTLS_TLS_CLIENT_ONLY：
+# CONFIG_MQTT_TRANSPORT_SSL=y
+
+# --- SNTP（esp_sntp，走 lwIP SNTP；见 DESIGN.md §11-1，验证无效就删）---
+CONFIG_LWIP_SNTP_MAX_SERVERS=2
+
+# --- WiFi 缓冲：上游按“仅 OTA trickle”配得很小，常驻 + httpd 建议放宽（待实测）---
+CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=10
+CONFIG_ESP_WIFI_DYNAMIC_RX_BUFFER_NUM=32
+CONFIG_ESP_WIFI_DYNAMIC_TX_BUFFER_NUM=32
+# CONFIG_ESP_WIFI_RX_BA_WIN=6  # 不动
+
+# --- 以下保持上游现状，写出来是防止移植时手滑改掉 ---
+# CONFIG_ESP_WIFI_SOFTAP_SUPPORT is not set   # v1 不做 AP
+# CONFIG_LWIP_IPV6 is not set                 # 只用 IPv4
+# CONFIG_ESP_WIFI_NVS_ENABLED=n               # WiFi 密码不走 IDF 的 NVS，走项目自己的 "wifi" 命名空间
+
+# --- EchoEar 弹幕总开关（Kconfig POCKET_TANK_DANMAKU）---
+CONFIG_POCKET_TANK_DANMAKU=y
