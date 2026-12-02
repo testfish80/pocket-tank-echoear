@@ -1235,6 +1235,21 @@ static void run(tank_t *t, char *line) {
         char code[NET_CODE_LEN + 1];
         if (net_port_board_code(code)) ESP_LOGI(TAG, "crew: board code %s, %s", code, net_port_crew() ? "HATCHERY CREW" : "not crew (or never asked)");
         else ESP_LOGW(TAG, "crew: no board code (the store would not take it)");
+    } else if (!strcmp(c, "unlock") && argc > 1 && !strcmp(argv[1], "all")) {   /* (2026-12-02, EchoEar port: unlock everything, kept in the save -
+        every shop row, every background, the breeding tool, the lab, the castle at its last stage, 9999 sand dollars, and the pieces placed
+        in the tank; crew is always on in net_port_esp.c, so the crew-only tanks open too. One command, no grinding.) */
+        t->sd_unlocks |= SD_ITEM_ALL_BITS | SD_ITEM_BREED | SD_ITEM_LAB;
+        for (int bg = 1; bg < BG_N; bg++) t->sd_unlocks |= SD_ITEM_BG(bg);
+        t->castle_stage = CASTLE_STAGES;
+        if (t->sd_balance < 9999) t->sd_balance = 9999;
+        if (t->sd_earned < 9999) t->sd_earned = 9999;
+        t->sd_shelved = 0;
+        tank_plant_place(t); tank_snail_place(t); tank_castle_place(t); tank_coral_place(t); tank_cluster_place(t); tank_pumpkin_place(t);
+        tank_volcano_place(t); tank_urchin_place(t); tank_crab_place(t); tank_seahorse_place(t); tank_shrimp_place(t, SHRIMP_MAX);
+        t->oc_growth = 0; t->oc_found = 0; t->oc_found_paid = 0; t->oc_fav = 0; t->oc_find_wait = -1; t->oc_sleep_owed = 0; tank_octopus_place(t);
+        progression_save(t);
+        ESP_LOGI(TAG, "unlock all: every shop item, background, breeding, lab, castle stage %d, 9999 sand dollars, crew tanks - saved", CASTLE_STAGES);
+        show_state(t);
     } else if (!strcmp(c, "codec")) {
         codec_port_dump();
     } else if (!strcmp(c, "batlog")) {

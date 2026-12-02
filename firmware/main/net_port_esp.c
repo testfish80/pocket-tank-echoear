@@ -262,11 +262,14 @@ bool net_port_board_code(char out[NET_CODE_LEN + 1]) {
     s_code_st = ok ? 1 : -1;
     return ok;
 }
+/* (2026-12-02, EchoEar port: HATCHERY CREW is always on. This is a personal
+ * build, not Strato's release channel: the board's code is random and never
+ * on the crew list, so the server check below would always answer "not
+ * crew" and the crew-only rows (the experimental / jelly tanks) would stay
+ * shut. The check still runs for the update manifest, but its answer no
+ * longer gates anything on this board.) */
 int net_port_crew(void) {
-    nvs_handle_t h; uint8_t v = 0;
-    if (nvs_open(WIFI_NVS_NS, NVS_READONLY, &h) != ESP_OK) return 0;
-    if (nvs_get_u8(h, "crew", &v) != ESP_OK) v = 0;
-    nvs_close(h); return v == 1;
+    return 1;
 }
 static void crew_set(int on) {
     nvs_handle_t h; if (nvs_open(WIFI_NVS_NS, NVS_READWRITE, &h) != ESP_OK) return;
