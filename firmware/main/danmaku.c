@@ -12,6 +12,9 @@
 #ifndef CONFIG_POCKET_TANK_RADIO_HOSTED
 
 #include "danmaku.h"
+#include "progression.h"
+#include "octopus.h"
+#include "backgrounds.h"
 #include "wifi_keep.h"
 #include "esp_log.h"
 #include "esp_http_server.h"
@@ -48,6 +51,9 @@ static TickType_t s_last_startle;      /* 上次惊吓的 tick（节流 10 s 用
 static TickType_t s_last_trim;         /* 上次修剪的 tick（节流 10 s 用） */
 static TickType_t s_last_wipe;         /* 上次擦玻璃的 tick（节流 10 s 用） */
 static TickType_t s_last_light;        /* 上次开关灯的 tick（节流 10 s 用） */
+static TickType_t s_last_bg;           /* 上次换背景的 tick（节流 10 s 用） */
+static TickType_t s_last_octopus;      /* 上次找章鱼的 tick（节流 10 s 用） */
+static TickType_t s_last_seahorse;     /* 上次喂海马的 tick（节流 10 s 用） */
 
 /* ---- 限流（§5）：最近 32 用户环形表 + 全局 1 s 固定窗口 ---- */
 #define DANMAKU_USERS 32
@@ -356,6 +362,9 @@ bool danmaku_init(tank_t *t) {
     s_last_trim = 0;
     s_last_wipe = 0;
     s_last_light = 0;
+    s_last_bg = 0;
+    s_last_octopus = 0;
+    s_last_seahorse = 0;
     s_win_start = xTaskGetTickCount();
     s_inited = true;
     ESP_LOGI(TAG, "init: queue %d, token %s, mqtt %s",
@@ -455,8 +464,64 @@ static void apply_light(tank_t *t, bool on) {
     s_last_light = now;
 }
 
+static void apply_bg(tank_t *t) {
+    TickType_t now = xTaskGetTickCount();
+    if (s_last_bg && now - s_last_bg < pdMS_TO_TICKS(10000)) {
+        s_st.bg_throttled++;
+        ESP_LOGW(TAG, "bg throttled (10 s)");
+        return;
+    }
+    /* cycle to the next owned background (BG_OPEN is always available);
+       progression_bg_use refuses the ones this tank has not bought */
+    for (int k = 1; k <= BG_N; k++) {
+        int b = (t->bg_now + k) % BG_N;
+        if (progression_bg_use(t, b)) {
+            ESP_LOGI(TAG, "bg %d %s", b, bg_name(b));
+            s_last_bg = now;
+            return;
+        }
+    }
+    ESP_LOGW(TAG, "bg: no other background owned");
+    s_last_bg = now;
+}
+
+static void apply_octopus(tank_t *t) {
+    TickType_t now = xTaskGetTickCount();
+    if (s_last_octopus && now - s_last_octopus < pdMS_TO_TICKS(10000)) {
+        s_st.octopus_throttled++;
+        ESP_LOGW(TAG, "octopus throttled (10 s)");
+        return;
+    }
+    if (!tank_crit_in(t, SD_ITEM_OCTOPUS) || !tank_octopus_live(t)) {
+        ESP_LOGW(TAG, "octopus: no octopus in the tank (`buy octopus`)");
+        return;
+    }
+    octopus_cmd(6, 0);   /* a find now: it shows itself */
+    s_last_octopus = now;
+}
+
+static void apply_seahorse(tank_t *t) {
+    TickType_t now = xTaskGetTickCount();
+    if (s_last_seahorse && now - s_last_seahorse < pdMS_TO_TICKS(10000)) {
+        s_st.seahorse_throttled++;
+        ESP_LOGW(TAG, "seahorse throttled (10 s)");
+        return;
+    }
+    if (!tank_crit_in(t, SD_ITEM_SEAHORSE)) {
+        ESP_LOGW(TAG, "seahorse: no seahorse in the tank (`buy seahorse`)");
+        return;
+    }
+    /* one pellet at the snout: the seahorse snaps it itself as it falls
+       past (its own sh_snack watch; the paid snack is once per 10 min) */
+    float x = t->sh_x + 20.0f * t->sh_facing;
+    if (x < TANK_FX0 + 25) x = TANK_FX0 + 25;
+    if (x > TANK_FX1 - 25) x = TANK_FX1 - 25;
+    tank_feed(t, x, 1);
+    s_last_seahorse = now;
+}
+
 static void apply_one(tank_t *t, const danmaku_msg_t *m) {
-    /* 顺序：喂食 > 惊吓 > 修剪 > 擦玻璃 > 开关灯 > gift/like > follow/member > 普通 chat */
+    /* 顺序：喂食 > 惊吓 > 修剪 > 擦玻璃 > 开关灯 > 换背景 > 找章鱼 > 喂海马 > gift/like > follow/member > 普通 chat */
     if (has_substr(m->content, "喂食") || has_substr(m->content, "吃饭") ||
         has_substr(m->content, "饲料")) {
         tank_feed(t, rand_x(t, TANK_FX0 + 25, TANK_FX1 - 25), 3);
@@ -482,6 +547,18 @@ static void apply_one(tank_t *t, const danmaku_msg_t *m) {
     }
     if (has_substr(m->content, "关灯") || has_substr(m->content, "熄灯")) {
         apply_light(t, false);
+        return;
+    }
+    if (has_substr(m->content, "换背景")) {
+        apply_bg(t);
+        return;
+    }
+    if (has_substr(m->content, "找章鱼")) {
+        apply_octopus(t);
+        return;
+    }
+    if (has_substr(m->content, "喂海马")) {
+        apply_seahorse(t);
         return;
     }
     switch (m->type) {

@@ -50,6 +50,9 @@ typedef struct {
     uint32_t trim_throttled;    /* 修剪节流丢的（10 s 内重复修剪） */
     uint32_t wipe_throttled;    /* 擦玻璃节流丢的（10 s 内重复擦玻璃） */
     uint32_t light_throttled;   /* 开关灯节流丢的（10 s 内重复开关灯） */
+    uint32_t bg_throttled;      /* 换背景节流丢的（10 s 内重复换背景） */
+    uint32_t octopus_throttled; /* 找章鱼节流丢的（10 s 内重复找章鱼） */
+    uint32_t seahorse_throttled; /* 喂海马节流丢的（10 s 内重复喂海马） */
 } danmaku_stats_t;
 
 /* ---- 生命周期 ----

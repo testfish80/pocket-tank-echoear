@@ -211,8 +211,12 @@ curl -X POST http://192.168.1.50/api/danmaku \
 - Mapping: content with 喂食/吃饭/饲料 → 3 pellets; 吓/跑/`!!` → startle;
   剪草/修剪/除草/剪水草 → one slash across the grass (pays, as a finger's
   trim does); 擦玻璃/擦一擦/清藻/擦藻 → three wipe bands across the glass;
-  开灯/亮灯 / 关灯/熄灯 → the light on/off. Trim, wipe and light are
-  throttled to one per 10 s each, like startle. `gift`/`like` → 1–3 pellets
+  开灯/亮灯 / 关灯/熄灯 → the light on/off. 换背景 → the next owned
+  background; 找章鱼 → the octopus shows itself (needs one in the tank);
+  喂海马 → one pellet at the seahorse's snout, which it snaps itself
+  (needs a seahorse in the tank; the paid snack is once per 10 min).
+  Trim, wipe, light, bg, octopus and seahorse are throttled to one per
+  10 s each, like startle. `gift`/`like` → 1–3 pellets
   by count (+ scatter at gift ≥ 50); `follow`/`member` → 1 pellet in the
   middle; plain chat → 1 pellet at the bubble column. Danmaku feeding counts
   as keeper feeding in progression (upstream `tank_feed` behaviour) and
