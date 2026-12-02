@@ -18,7 +18,11 @@ font = ImageFont.truetype(FONT, 16, index=0)
 glyphs = []
 for ch in CHARS:
     img = Image.new("L", (16, 16), 0)
-    ImageDraw.Draw(img).text((0, 0), ch, font=font, fill=255)
+    # anchor="lt": the em top sits at y=0. The default "la" anchor puts the
+    # ascender at y=0 instead, which shifts CJK ink ~5 px down and clips the
+    # bottom rows off the 16 px cell (seen on the glass 2026-12-02: 欢迎 came
+    # out with its bottom strokes cut away). "lt" keeps the whole glyph.
+    ImageDraw.Draw(img).text((0, 0), ch, font=font, fill=255, anchor="lt")
     rows = []
     for y in range(16):
         v = 0
