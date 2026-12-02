@@ -1,5 +1,7 @@
 # pocket-tank 🐟
 
+中文说明见 [README_CN.md](README_CN.md)（喵伴 EchoEar v1.0 移植版）。
+
 **A tiny language model keeps a fish tank alive on an $8 chip.**
 The ESP32-S3 board, with screen and battery used in this project is actually around $35.
 
