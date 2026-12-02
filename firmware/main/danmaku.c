@@ -460,7 +460,8 @@ static void apply_light(tank_t *t, bool on) {
         ESP_LOGW(TAG, "light throttled (10 s)");
         return;
     }
-    if (on != !tank_light_off(t)) tank_toggle_light(t);   /* only flip when it changes the state */
+    if (on != !tank_light_off(t)) { tank_toggle_light(t); ESP_LOGI(TAG, "light %s (danmaku)", on ? "on" : "off"); }   /* only flip when it changes the state */
+    else ESP_LOGI(TAG, "light already %s (danmaku)", on ? "on" : "off");
     s_last_light = now;
 }
 

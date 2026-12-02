@@ -401,11 +401,14 @@ static void danmaku_cmd(int argc, char **argv) {
         danmaku_stats_t st; danmaku_stats(&st);
         const char *ks = wifi_keep_state() == WIFI_KEEP_ONLINE ? "online" : wifi_keep_state() == WIFI_KEEP_CONNECTING ? "connecting"
                          : wifi_keep_state() == WIFI_KEEP_OFFLINE ? "offline" : "off";
-        ESP_LOGI(TAG, "danmaku: %s ip %s rssi %d chan %d (ESP-NOW link chan %d: the link is off in this build) | queue %lu rx %lu queued %lu dropped user %lu / global %lu / full %lu applied %lu startle-throttled %lu | token %s",
+        ESP_LOGI(TAG, "danmaku: %s ip %s rssi %d chan %d (ESP-NOW link chan %d: the link is off in this build) | queue %lu rx %lu queued %lu dropped user %lu / global %lu / full %lu applied %lu throttled startle %lu / trim %lu / wipe %lu / light %lu / bg %lu / octopus %lu / seahorse %lu | token %s",
                  ks, ip, wifi_keep_rssi(), wifi_keep_channel(), wifi_keep_link_channel(),
                  (unsigned long)danmaku_queue_depth(), (unsigned long)st.rx, (unsigned long)st.queued,
                  (unsigned long)st.dropped_user, (unsigned long)st.dropped_global, (unsigned long)st.dropped_full,
                  (unsigned long)st.applied, (unsigned long)st.startle_throttled,
+                 (unsigned long)st.trim_throttled, (unsigned long)st.wipe_throttled,
+                 (unsigned long)st.light_throttled, (unsigned long)st.bg_throttled,
+                 (unsigned long)st.octopus_throttled, (unsigned long)st.seahorse_throttled,
                  danmaku_token_is_set() ? "set" : "NOT SET (LAN-open)");
         return;
     }
