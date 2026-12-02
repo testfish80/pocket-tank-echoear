@@ -1968,7 +1968,7 @@ static void render_setup_in(const tank_t *t, uint16_t *fb, int stride, double cl
     const int FLOOR = TANK_BOT - 16 - PAGE_Y;           /* the tank's sand line, in the page's coordinates */
     if (s_page == SETUP_PG_WELCOME) {
         panel(fb, stride);
-        text_c(fb, stride, CX, SETUP_Y + 36, 3, C_TEXT, "WELCOME");
+        text_c(fb, stride, CX, SETUP_Y + 36, 3, C_TEXT, "欢迎");   /* (2026-12-02, zh verification: was "WELCOME") */
         static const char *const ls[] = {
             "TWO FRY HAVE MOVED IN.",
             "THEY EAT, PLAY, REST AND",

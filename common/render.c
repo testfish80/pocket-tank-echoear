@@ -12678,29 +12678,69 @@ static const uint8_t *glyph(char ch) {
     const char *p = ch ? strchr(FONT_CHARS, ch) : NULL;
     return p ? FONT5X7[p - FONT_CHARS] : NULL;
 }
-static int text_w(const char *s, int scale) { int n = (int)strlen(s); return n ? n * 6 * scale - scale : 0; }
+
+/* Chinese text (2026-12-02, verification): the 5x7 font above is ASCII only,
+ * so a Chinese character in a string used to draw as nothing. font_zh16.h
+ * holds 16x16 bitmaps for the verification set; draw_text decodes UTF-8 and
+ * draws those at the same scale as the ASCII glyphs (a CJK cell is 16 px
+ * wide, an ASCII cell 6 px, both times scale). Anything with no glyph in
+ * either table advances a CJK cell blank, so a mixed line keeps its layout. */
+#include "font_zh16.h"
+static uint32_t utf8_decode(const char **pp) {
+    const unsigned char *s = (const unsigned char *)*pp;
+    uint32_t cp;
+    int n;
+    if (s[0] < 0x80) { cp = s[0]; n = 1; }
+    else if ((s[0] & 0xE0) == 0xC0 && (s[1] & 0xC0) == 0x80) { cp = ((s[0] & 0x1F) << 6) | (s[1] & 0x3F); n = 2; }
+    else if ((s[0] & 0xF0) == 0xE0 && (s[1] & 0xC0) == 0x80 && (s[2] & 0xC0) == 0x80) { cp = ((s[0] & 0x0F) << 12) | ((s[1] & 0x3F) << 6) | (s[2] & 0x3F); n = 3; }
+    else if ((s[0] & 0xF8) == 0xF0 && (s[1] & 0xC0) == 0x80 && (s[2] & 0xC0) == 0x80 && (s[3] & 0xC0) == 0x80) { cp = ((s[0] & 0x07) << 18) | ((s[1] & 0x3F) << 12) | ((s[2] & 0x3F) << 6) | (s[3] & 0x3F); n = 4; }
+    else { cp = 0xFFFD; n = 1; }
+    *pp += n;
+    return cp;
+}
+static int text_w(const char *s, int scale) {
+    int w = 0;
+    for (const char *p = s; *p;) {
+        uint32_t cp = utf8_decode(&p);
+        w += (cp < 0x80 ? 6 : 16) * scale;
+    }
+    return w ? w - scale : 0;
+}
 static void draw_text(ctx_t *c, int x, int y, int scale, uint32_t rgb, const char *s) {
     src_t col = src_color(rgb, c->dim);
-    for (; *s; s++, x += 6 * scale) {
-        const uint8_t *g = glyph(*s);
-        if (!g) continue;
-        for (int r = 0; r < 7; r++)
+    for (const char *p = s; *p;) {
+        uint32_t cp = utf8_decode(&p);
+        if (cp < 0x80) {
+            const uint8_t *g = glyph((char)cp);
+            if (g) {
+                for (int r = 0; r < 7; r++)
 #ifdef TANK_P4
-            /* (the big screens, 11-24: a glyph row's lit pixels that touch go as one span - the same solid pixels in
-               fewer calls; LINK's page spent most of its frame here) */
-            for (int k = 0; k < 5; ) {
-                if (!(g[r] & (0x10 >> k))) { k++; continue; }
-                int k1 = k; while (k1 + 1 < 5 && (g[r] & (0x10 >> (k1 + 1)))) k1++;
-                for (int yy = 0; yy < scale; yy++)
-                    span(c, x + k * scale, x + k1 * scale + scale - 1, y + r * scale + yy, &col, 255);
-                k = k1 + 1;
-            }
+                    for (int k = 0; k < 5; ) {
+                        if (!(g[r] & (0x10 >> k))) { k++; continue; }
+                        int k1 = k; while (k1 + 1 < 5 && (g[r] & (0x10 >> (k1 + 1)))) k1++;
+                        for (int yy = 0; yy < scale; yy++)
+                            span(c, x + k * scale, x + k1 * scale + scale - 1, y + r * scale + yy, &col, 255);
+                        k = k1 + 1;
+                    }
 #else
-            for (int k = 0; k < 5; k++)
-                if (g[r] & (0x10 >> k))
-                    for (int yy = 0; yy < scale; yy++)
-                        span(c, x + k * scale, x + k * scale + scale - 1, y + r * scale + yy, &col, 255);
+                    for (int k = 0; k < 5; k++)
+                        if (g[r] & (0x10 >> k))
+                            for (int yy = 0; yy < scale; yy++)
+                                span(c, x + k * scale, x + k * scale + scale - 1, y + r * scale + yy, &col, 255);
 #endif
+            }
+            x += 6 * scale;
+        } else {
+            const uint16_t *g = zh16_glyph(cp);
+            if (g) {
+                for (int r = 0; r < 16; r++)
+                    for (int k = 0; k < 16; k++)
+                        if (g[r] & (0x8000u >> k))
+                            for (int yy = 0; yy < scale; yy++)
+                                span(c, x + k * scale, x + k * scale + scale - 1, y + r * scale + yy, &col, 255);
+            }
+            x += 16 * scale;
+        }
     }
 }
 
