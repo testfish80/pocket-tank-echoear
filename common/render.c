@@ -11406,16 +11406,16 @@ static void crab_card_draw(ctx_t *c, const tank_t *t) {
         if (t->cr_found == 0) snprintf(n, sizeof n, "暂无"); else snprintf(n, sizeof n, "%u", SD_CRAB_FINDS_VALUE(t->cr_found));
         draw_text(c, R - text_w(n, 3) / 2, Y + 126, 3, 0xffffff, n);
     }
-    const char *now = t->cr_find > 0 ? "找到一枚沙币！"
-                    : t->cr_scurry ? "跑去躲起来"
-                    : (t->cr_mode == CR_ROOST && t->cr_hide > 0) ? (t->cr_cave == 2 ? "躲在城堡里" : "躲在洞里")
-                    : t->cr_mode == CR_ROOST ? (t->cr_cave == 2 ? "栖在城堡里" : t->cr_cave == 9 ? "栖在洞里" : "ROOSTING")
-                    : t->cr_mode == CR_SHELTER ? (t->cr_cave == 2 ? "去城堡" : "去洞里")
-                    : t->cr_mode == CR_DIG ? "啄沙子"
-                    : t->cr_mode == CR_FEED ? "去找吃的"
+    const char *now = t->cr_find > 0 ? "FOUND A SAND DOLLAR!"
+                    : t->cr_scurry ? "RUNNING FOR COVER"
+                    : (t->cr_mode == CR_ROOST && t->cr_hide > 0) ? (t->cr_cave == 2 ? "HIDING IN THE CASTLE" : "HIDING IN THE CAVE")
+                    : t->cr_mode == CR_ROOST ? (t->cr_cave == 2 ? "ROOSTING IN THE CASTLE" : t->cr_cave == 9 ? "ROOSTING IN THE CAVE" : "ROOSTING")
+                    : t->cr_mode == CR_SHELTER ? (t->cr_cave == 2 ? "OFF TO THE CASTLE" : "OFF TO THE CAVE")
+                    : t->cr_mode == CR_DIG ? "PICKING AT THE SAND"
+                    : t->cr_mode == CR_FEED ? "GOING FOR FOOD"
                     : t->cr_mode == CR_EAT ? "EATING"
-                    : t->cr_mode == CR_CLIMB ? "爬火山"
-                    : t->cr_mode == CR_WALK ? "出来散步" : "RESTING";
+                    : t->cr_mode == CR_CLIMB ? "CLIMBING THE VOLCANO"
+                    : t->cr_mode == CR_WALK ? "OUT FOR A WALK" : "RESTING";
     if (t->cr_find > 0) {                         /* COLLECT (0.3.9.4, Strato: a keeper who came by the arrows takes the find from here) */
         int bx, by, bw, bh; crab_collect_box(&bx, &by, &bw, &bh);
         button(c, bx, by, bw, bh, 0x9fd8e2, 0x9fd8e2, "", 2);   /* (MSP_TEAL, lit; MSP_INK lettering - defined further down) */
@@ -11483,13 +11483,13 @@ static void octo_card_draw(ctx_t *c, const tank_t *t) {
         draw_text(c, R - text_w(n, 3) / 2, Y + 126, 3, 0xffffff, n);
     }
     const int den = octopus_den_item(), md = octopus_mode();
-    const char *now = octopus_find_left() > 0 ? "找到一枚沙币！"
-                    : octopus_digging() > 0 ? "在沙里挖"
-                    : md == 3 ? "喷水逃走"
-                    : octopus_inn() >= 0.5f ? (den == 2 ? "在城堡里" : "在洞里")
-                    : octopus_inn() > 0.02f ? (den == 2 ? "去城堡" : "去洞里")
-                    : octopus_camo() >= 0.5f ? "藏在明处"
-                    : md != 0 ? "出来散步" : "RESTING";
+    const char *now = octopus_find_left() > 0 ? "FOUND A SAND DOLLAR!"
+                    : octopus_digging() > 0 ? "DIGGING IN THE SAND"
+                    : md == 3 ? "JETTING AWAY"
+                    : octopus_inn() >= 0.5f ? (den == 2 ? "IN THE CASTLE" : "IN THE CAVE")
+                    : octopus_inn() > 0.02f ? (den == 2 ? "OFF TO THE CASTLE" : "OFF TO THE CAVE")
+                    : octopus_camo() >= 0.5f ? "HIDING IN PLAIN SIGHT"
+                    : md != 0 ? "OUT FOR A WALK" : "RESTING";
     if (octopus_find_left() > 0) {                /* COLLECT, where the crab's stands */
         int bx, by, bw, bh; crab_collect_box(&bx, &by, &bw, &bh);
         button(c, bx, by, bw, bh, 0x9fd8e2, 0x9fd8e2, "", 2);
@@ -11528,7 +11528,7 @@ static void urchin_card_draw(ctx_t *c, const tank_t *t) {
     else snprintf(n, sizeof n, "%d.%d 公里", cm / 100000, cm % 100000 / 10000);
     draw_text(c, X + (W - text_w(n, 3)) / 2, Y + 140, 3, 0xffffff, n);
     const char *now = tank_urchin_chewing(t) ? "CHEWING"
-                    : t->urchin_frond >= 0 ? "去高水草那儿"
+                    : t->urchin_frond >= 0 ? "OFF TO THE TALL GRASS"
                     : "RESTING";
     draw_text(c, X + (W - text_w(now, 2)) / 2, Y + 170, 2, 0x9fd8e2, now);
 }
@@ -11613,7 +11613,7 @@ static void passport_card_draw(ctx_t *c, uint16_t *fb, int stride, const tank_t 
     { uint32_t mate = 0; float b = progression_bond(t, f->uid, &mate);
       const fish_t *m = NULL; for (int i = 0; i < t->n_fish && !m; i++) if (mate && t->fish[i].uid == mate) m = &t->fish[i];
       if (m && b > 0.02f) {
-          char cl[32]; snprintf(cl, sizeof cl, "喜欢 %s", m->name);   /* (Strato 11-01: was CLOSE TO) */
+          char cl[32]; snprintf(cl, sizeof cl, "INTERESTED IN %s", m->name);   /* (Strato 11-01: was CLOSE TO) */
           int cy = PY + PH + 39;
           draw_text(c, PX, cy, 1, LBL, cl);
           hearts(c, PX, cy + 10, (int)(b * 5 + 0.0001f), 1);   /* five hearts (Strato 11-01): filled, or hollow - the shape, never the color */
@@ -11751,7 +11751,7 @@ static void gift_paint(ctx_t *c, const tank_t *t) {
         if (i == 1 && b >= 0 && b < LINK_BADGES) { link_badge_draw(c, FX + 6, fy + 17, 6, b, 255); vx += 16; }   /* the shape AND the word */
         draw_text(c, vx, fy + 10, 2, 0xffffff, FL[i].val);
     }
-    const char *l1 = "它会住在这儿", *l2 = "永远";
+    const char *l1 = "IT WOULD LIVE HERE", *l2 = "FOR GOOD";
     draw_text(c, X + (W - text_w(l1, 2)) / 2, Y + 140, 2, 0xffffff, l1);
     draw_text(c, X + (W - text_w(l2, 2)) / 2, Y + 160, 2, 0xffffff, l2);
     rect_edge(c, X + 24, Y + 186, W - 48, 6, 0x3f6a72);              /* the time left to answer (its fill: live) */
@@ -11878,7 +11878,7 @@ static void shrimp_card_draw(ctx_t *c, const tank_t *t) {
         } else ring(c, x, py, 6, 0x5a6a6e);
     }
     if (full) snprintf(line, sizeof line, "虾群满了");
-    else if (tank_shrimp_refusing(t)) snprintf(line, sizeof line, "藻太多啦");
+    else if (tank_shrimp_refusing(t)) snprintf(line, sizeof line, "TOO MUCH ALGAE TO EAT");
     else if (t->shrimp_food >= SHRIMP_PER_JOIN && t->shrimp_cool > 0) {
         int m = (int)ceilf(t->shrimp_cool / 60.0f);
         snprintf(line, sizeof line, "%d 分钟后到", m < 1 ? 1 : m);
@@ -11926,11 +11926,11 @@ static void seahorse_card_draw(ctx_t *c, const tank_t *t) {
     snprintf(line, sizeof line, "抢了 %d 颗饲料", (int)t->sh_eaten);
     draw_text(c, TX, Y + 124, 2, 0xffffff, line);
     char now[32];
-    if (t->sh_hitched) snprintf(now, sizeof now, "在你指尖");
-    else if (t->sh_mode == SH_HITCH) snprintf(now, sizeof now, "向你游来");
+    if (t->sh_hitched) snprintf(now, sizeof now, "ON YOUR FINGER");
+    else if (t->sh_mode == SH_HITCH) snprintf(now, sizeof now, "SWIMMING TO YOU");
     else if (t->night && t->sh_mode == SH_PERCH) snprintf(now, sizeof now, "ASLEEP");   /* only once it holds on (0.3.7: it said ASLEEP on the finger) */
-    else if (t->sh_mode == SH_PERCH && t->sh_akind == SH_ANCHOR_SAND) snprintf(now, sizeof now, "在沙上歇着");
-    else if (t->sh_mode == SH_PERCH) snprintf(now, sizeof now, "抓着 %s", tank_seahorse_holding(t));
+    else if (t->sh_mode == SH_PERCH && t->sh_akind == SH_ANCHOR_SAND) snprintf(now, sizeof now, "RESTING ON THE SAND");
+    else if (t->sh_mode == SH_PERCH) snprintf(now, sizeof now, "HOLDING %s", tank_seahorse_holding(t));
     else snprintf(now, sizeof now, "ADRIFT");
     draw_text(c, TX, Y + 156, 2, 0x9fd8e2, now);
 }
@@ -12079,9 +12079,9 @@ void render_critter_shelve_disarm(void) { g_cs_card = -1; }
 /* "<NAME> WAITS ON THE SHELF" / "IT WAITS ..." / the school's "THEY WAIT ..." (28 chars at most: a name is 7) */
 static const char *crit_waits(const tank_t *t, int item, char *out, size_t n) {
     const int k = item == 1 ? CRIT_NAME_SNAIL : item == 6 ? CRIT_NAME_URCHIN : item == 10 ? CRIT_NAME_CRAB : item == 7 ? CRIT_NAME_SEAHORSE : item == 11 ? CRIT_NAME_OCTOPUS : -1;
-    if (k < 0) snprintf(out, n, "在架上等着");
-    else if (t->crit_name[k][0]) snprintf(out, n, "%s 在架上等着", t->crit_name[k]);
-    else snprintf(out, n, "它在架上等着");
+    if (k < 0) snprintf(out, n, "THEY WAIT ON THE SHELF");
+    else if (t->crit_name[k][0]) snprintf(out, n, "%s WAITS ON THE SHELF", t->crit_name[k]);
+    else snprintf(out, n, "IT WAITS ON THE SHELF");
     return out;
 }
 static void crit_shelve_foot(ctx_t *c, const tank_t *t, int card) {
@@ -12100,10 +12100,10 @@ static void crit_shelve_foot(ctx_t *c, const tank_t *t, int card) {
     for (int y = top; y < bot; y++) span(c, x0, x1, y, &bg, 255);
     char who[40], *sp;
     crit_waits(t, render_crit_item_of_card(card), who, sizeof who);
-    if ((sp = strstr(who, " 在架上")) != NULL) *sp = 0;               /* "SHELLY WAITS" */
+    if ((sp = strstr(who, " ON THE SHELF")) != NULL) *sp = 0;               /* "SHELLY WAITS" */
     const int mid = (x0 + x1) / 2, ly = top + (bot - top) / 2 - 18;
     draw_text(c, mid - text_w(who, 2) / 2, ly, 2, 0xffffff, who);
-    draw_text(c, mid - text_w("在架上", 2) / 2, ly + 22, 2, 0xffffff, "在架上");
+    draw_text(c, mid - text_w("ON THE SHELF", 2) / 2, ly + 22, 2, 0xffffff, "ON THE SHELF");
 }
 bool render_critter_name_hit(const tank_t *t, int card, float x, float y) {
     int bx, by, bw, bh;
@@ -12606,7 +12606,7 @@ void render_tool_chip(const tank_t *t, int fish_idx, uint16_t *fb, int stride) {
     blit_icon(&c, X + 8, Y + (H - ic->h) / 2, ic, 255);
     draw_text(&c, X + 8 + ic->w + 8, Y + (H - 14) / 2, 2, 0xffffff, tool_chip_word(t));
     if (t->tool == TOOL_BREED) {                       /* the hint, under the chip (the bowl's shoulder has no room beside it) */
-        const char *hint = t->clock < g_bp.say_until ? "那条鱼在做客" : uid_here(t, g_bp.a) >= 0 ? "点第二条鱼" : "点第一条鱼";
+        const char *hint = t->clock < g_bp.say_until ? "THAT FISH IS VISITING" : uid_here(t, g_bp.a) >= 0 ? "TAP THE SECOND FISH" : "TAP THE FIRST FISH";
         const int HW = text_w(hint, 2) + 20, HY = Y + H + 6;
         shade_box(&c, X, HY, HW, 30);
         draw_text(&c, X + 10, HY + 8, 2, 0xffffff, hint);
@@ -12682,7 +12682,7 @@ static const uint8_t *glyph(char ch) {
 /* Chinese text (2026-12-02, verification; 2026-12-03, compact 8x8 font):
  * the 5x7 font above is ASCII only, so a Chinese character in a string used
  * to draw as nothing. font_zh16.h holds compact bitmaps (FONT_ZH16_SZ,
- * currently 8); draw_text decodes UTF-8 and draws those at the same scale
+ * currently 16); draw_text decodes UTF-8 and draws those at the same scale
  * as the ASCII glyphs (a CJK cell is FONT_ZH16_SZ px wide, an ASCII cell
  * 6 px, both times scale). Anything with no glyph in either table advances
  * a CJK cell blank, so a mixed line keeps its layout. */
@@ -12732,11 +12732,11 @@ static void draw_text(ctx_t *c, int x, int y, int scale, uint32_t rgb, const cha
             }
             x += 6 * scale;
         } else {
-            const uint8_t *g = zh16_glyph(cp);
+            const uint16_t *g = zh16_glyph(cp);
             if (g) {
                 for (int r = 0; r < FONT_ZH16_SZ; r++)
                     for (int k = 0; k < FONT_ZH16_SZ; k++)
-                        if (g[r] & (0x80u >> k))
+                        if (g[r] & (0x8000u >> k))
                             for (int yy = 0; yy < scale; yy++)
                                 span(c, x + k * scale, x + k * scale + scale - 1, y + r * scale + yy, &col, 255);
             }
@@ -13209,9 +13209,9 @@ static void evo_tile(ctx_t *page, const fish_t *who, int k, const evo_page_t *pg
 #define EVP_AWAY_L1 "做客中"
 #define EVP_AWAY_L2 "隔壁"
 /* (0.4.4, words for Strato's yes) NONE, asked once more: the title, then what happens - a fresh roll, later */
-#define EVP_NONE_L1 "都不喜欢？"
-#define EVP_NONE_L2 "%s 之后会有新的"
-#define EVP_NONE_L3 "以后再给新的"
+#define EVP_NONE_L1 "NONE OF THESE?"
+#define EVP_NONE_L2 "%s WILL BE OFFERED"
+#define EVP_NONE_L3 "NEW ONES LATER"
 /* KEEP?'s YES (0.4.3 audit r2, R2-L32): kept by a short hold - a track along its foot that fills white, left to right, as
    the hold runs (the reset prompt's HOLD TO ERASE); empty, it is the track alone */
 #define EVP_YES_TX (EVP_KEEP_X + 10)
@@ -13242,7 +13242,7 @@ void render_evo_page(const tank_t *t, uint16_t *fb, int stride, double clock, co
     rect_fill(&c, -PAGE_X, -PAGE_Y, TANK_W, TANK_H, EVP_BG);
     char title[40];
     if (pg->choosing) { snprintf(title, sizeof title, "选一个"); draw_text(&c, CX - text_w(title, 3) / 2, 16, 3, 0xffffff, title); }
-    else { snprintf(title, sizeof title, "%s 可以进化了", f->name); draw_text(&c, CX - text_w(title, 2) / 2, 22, 2, 0xffffff, title); }
+    else { snprintf(title, sizeof title, "%s IS READY TO EVOLVE", f->name); draw_text(&c, CX - text_w(title, 2) / 2, 22, 2, 0xffffff, title); }
     evo_fish(&c, f, CX, 104, 2.0f, evo_worn(pg), FISH_ROOM_ROW, clock);
     for (int k = 0; k < 3; k++) evo_tile(&c, f, k, pg, clock);
     if (pg->confirm && pg->none) {                      /* (0.4.4) NONE, asked once more: what it costs, said plainly; the same HOLD */
@@ -13258,11 +13258,11 @@ void render_evo_page(const tank_t *t, uint16_t *fb, int stride, double clock, co
     } else if (pg->confirm && pg->sel >= 0) {           /* KEEP THIS, asked once more */
         const int X = EVP_TILE_X(0) - 6, Y = EVP_TILE_Y - 6, W = 3 * EVP_TILE_W + 2 * EVP_TILE_GAP + 12, H = EVP_TILE_H + 12;   /* (over the three tiles, whole) */
         char l1[40]; snprintf(l1, sizeof l1, "留 %s？", tank_evo_name(pg->part[pg->sel]));
-        char l2[40]; snprintf(l2, sizeof l2, "%s 会戴上它", f->name);
+        char l2[40]; snprintf(l2, sizeof l2, "%s WILL WEAR IT", f->name);
         rect_fill(&c, X, Y, W, H, 0x04141a); rect_edge(&c, X, Y, W, H, EVP_GOLD); rect_edge(&c, X + 1, Y + 1, W - 2, H - 2, 0x1c2f36);
         draw_text(&c, CX - text_w(l1, 2) / 2, Y + 24, 2, 0xffffff, l1);
         draw_text(&c, CX - text_w(l2, 2) / 2, Y + 58, 2, 0x9fd8e2, l2);
-        draw_text(&c, CX - text_w("永远", 2) / 2, Y + 80, 2, 0x9fd8e2, "永远");
+        draw_text(&c, CX - text_w("FOR GOOD", 2) / 2, Y + 80, 2, 0x9fd8e2, "FOR GOOD");
         button(&c, EVP_BACK_X, EVP_BTN_Y, EVP_BACK_W, EVP_BTN_H, 0x0e2229, 0x2a3f45, "还没", 2);
         if (pg->away) evo_away(&c);
         else evo_yes(&c, pg->hold);
@@ -13272,10 +13272,10 @@ void render_evo_page(const tank_t *t, uint16_t *fb, int stride, double clock, co
         if (pg->away) evo_away(&c);
         else if (pg->sel >= 0) button(&c, EVP_KEEP_X, EVP_BTN_Y, EVP_KEEP_W, EVP_BTN_H, 0x155e58, EVP_GOLD, "留这个", 2);
         else { const int hx = EVP_KEEP_X + EVP_KEEP_W / 2;
-               draw_text(&c, hx - text_w("点一个", 2) / 2, EVP_BTN_Y + 4, 2, 0x9fd8e2, "点一个");
-               draw_text(&c, hx - text_w("试戴一下", 2) / 2, EVP_BTN_Y + 24, 2, 0x9fd8e2, "试戴一下"); }
+               draw_text(&c, hx - text_w("TAP ONE", 2) / 2, EVP_BTN_Y + 4, 2, 0x9fd8e2, "TAP ONE");
+               draw_text(&c, hx - text_w("TO TRY IT ON", 2) / 2, EVP_BTN_Y + 24, 2, 0x9fd8e2, "TO TRY IT ON"); }
     } else if (pg->state[0] == EVP_CLOSED)
-        draw_text(&c, CX - text_w("点一个壳", 2) / 2, EVP_BTN_Y + 14, 2, 0x9fd8e2, "点一个壳");
+        draw_text(&c, CX - text_w("TAP A SHELL", 2) / 2, EVP_BTN_Y + 14, 2, 0x9fd8e2, "TAP A SHELL");
 }
 #ifdef TANK_P4
 /* THE NOTICE CARDS AT TWICE THEIR SIZE (0.4.3, big screens; Strato 11-22 "yes lets go with double size"): READY TO EVOLVE,
@@ -13354,34 +13354,34 @@ int render_notice_evolve_tap(const tank_t *t, float x, float y) {
 /* the reset prompt's words (0.4.2), each once: drawn, and measured by render_reset_text_fits */
 #define RP_CH_TITLE   "重来？"
 #define RP_CH_TANK    "重置本缸"
-#define RP_CH_TANK1   "沙币保留"
-#define RP_CH_TANK2   "其他鱼缸保留"
+#define RP_CH_TANK1   "SAND DOLLARS ARE KEPT"
+#define RP_CH_TANK2   "OTHER TANKS ARE KEPT"
 #define RP_CH_ERASE   "全部清除"
-#define RP_CH_ERASE1  "所有鱼缸都会清除"
-#define RP_CH_ERASE2  "沙币也全清"
+#define RP_CH_ERASE1  "ALL TANKS ARE ERASED"
+#define RP_CH_ERASE2  "ALL SAND DOLLARS TOO"
 #define RP_TANK_TITLE "重置本缸？"
-#define RP_TANK_L1    "用两条小鱼重来"
-#define RP_TANK_L2    "沙币保留"
-#define RP_TANK_L3    "其他鱼缸保留"
+#define RP_TANK_L1    "START OVER WITH TWO FRY"
+#define RP_TANK_L2    "SAND DOLLARS ARE KEPT"
+#define RP_TANK_L3    "OTHER TANKS ARE KEPT"
 #define RP_ER_TITLE   "全部清除？"
-#define RP_ER_L1      "所有鱼缸都会清除"
-#define RP_ER_L2      "沙币也全清"
-#define RP_ER_L3      "无法撤销"
+#define RP_ER_L1      "ALL TANKS ARE ERASED"
+#define RP_ER_L2      "ALL SAND DOLLARS TOO"
+#define RP_ER_L3      "THIS CANNOT BE UNDONE"
 #define RP_ER_BOX     "同时忘掉 Wi-Fi"
-#define RP_WIFI_KEPT  "Wi-Fi 保留"
-#define RP_WIFI_GONE  "Wi-Fi 会忘掉"
+#define RP_WIFI_KEPT  "WI-FI IS KEPT"
+#define RP_WIFI_GONE  "WI-FI WILL BE FORGOTTEN"
 #define RP_HO_TITLE   "确定吗？"
-#define RP_HO_L1      "按住按钮 3 秒"
-#define RP_HO_L2      "松手停止"
+#define RP_HO_L1      "HOLD THE BUTTON 3 SECONDS"
+#define RP_HO_L2      "LET GO TO STOP"
 #define RP_HO_BTN     "按住清除"
 #define RP_HO_BTN2    "继续按住"
-#define RP_RF_TITLE   "清除失败"
-#define RP_RF_L1      "什么都没变"
-#define RP_RF_L2      "你的鱼缸还在"
-#define RP_RF_L3      "可以再试"
+#define RP_RF_TITLE   "COULD NOT ERASE"
+#define RP_RF_L1      "NOTHING WAS CHANGED"
+#define RP_RF_L2      "YOUR TANKS ARE SAFE"
+#define RP_RF_L3      "YOU CAN TRY AGAIN"
 #define RP_EG_TITLE   "ERASING"
-#define RP_EG_L1      "别拔电"
-#define RP_EG_L2      "鱼缸会重启"
+#define RP_EG_L1      "DO NOT UNPLUG"
+#define RP_EG_L2      "THE TANK WILL RESTART"
 /* RESET THIS TANK?'s page: what never moves (tank_paint), and the timeout's bar over it (rp_bar) - apart, so the page can
    be kept as a picture and only the bar drawn each frame (THE PROMPT BAKED, below) */
 static void rp_bar(ctx_t *c, int X, int Y, int W, int H, float frac) {   /* the prompt lets itself go: a bar draining toward the timeout */
@@ -13852,7 +13852,7 @@ static uint32_t g_ms_given_uid;      /* the fish whose card says GIVEN: the card
 static const char *const BADGE_WORDS[LINK_BADGES];   /* (the passport's, below) */
 static void gm_open(const tank_t *t, int fish);      /* the GIVE modal, below */
 static bool gm_door_ok(const tank_t *t, int fish, int e);   /* (SLB-3, below) */
-#define GIVE_WHY_OLD "对方鱼缸要更新"   /* (SLB-3: GIVE to an older tank; the gift step's GIFT_SAID_OLD) */
+#define GIVE_WHY_OLD "THEIR TANK NEEDS AN UPDATE"   /* (SLB-3: GIVE to an older tank; the gift step's GIFT_SAID_OLD) */
 static int give_look(const tank_t *t, int fish) {
     const gift_book_t *g = gift_of(t);
     if (!g || fish < 0 || fish >= t->n_fish) return GV_HIDDEN;
@@ -13876,10 +13876,10 @@ static bool give_line(const tank_t *t, int fish, char *out, size_t n) {
     char who[20];                                   /* "THE TRIANGLE TANK" / "THE TANK NEXT DOOR": 18 at most (GIVEN TO + it fits the line's 32) */
     if (g->peer_badge >= 0 && g->peer_badge < LINK_BADGES) snprintf(who, sizeof who, "%s鱼缸", BADGE_WORDS[g->peer_badge]);
     else snprintf(who, sizeof who, "隔壁鱼缸");
-    if (look == GV_LEAVING) { snprintf(out, n, "已送给 %s", who); return true; }
-    if (look == GV_ASKING)  { snprintf(out, n, "正在问 %s", who); return true; }
+    if (look == GV_LEAVING) { snprintf(out, n, "GIVEN TO %s", who); return true; }
+    if (look == GV_ASKING)  { snprintf(out, n, "ASKING %s", who); return true; }
     if (g->said_uid == t->fish[fish].uid && t->clock < g->said_until) {
-        static const char *const SAID[] = { "对方说不用了", "对方鱼缸满了", "没回音", "", "现在送不了", GIVE_WHY_OLD };
+        static const char *const SAID[] = { "THEY SAID NO THANKS", "THEIR TANK IS FULL", "NO ANSWER CAME", "", "CANNOT BE GIVEN RIGHT NOW", GIVE_WHY_OLD };
         snprintf(out, n, "%s", SAID[g->said_reason <= GIFT_SAID_OLD ? g->said_reason : LINK_GIVE_NO_OTHER]);
         return out[0] != 0;
     }
@@ -13953,16 +13953,16 @@ static const char *bm_name(const tank_t *t);
 /* why not, in one plain line (g_gm.line: 31 letters) */
 static void bm_line_to(const tank_t *t, int why, const char *nm, char *o, size_t n) {
     switch (why) {
-    case BOWL_NO_LAST_TWO: snprintf(o, n, "最后两条鱼留下"); break;
+    case BOWL_NO_LAST_TWO: snprintf(o, n, "THE LAST TWO FISH STAY"); break;
     case BOWL_NO_FRY_NAME: snprintf(o, n, "%s", render_fry_first_line(t)); break;
-    case BOWL_NO_BUSY:     snprintf(o, n, "旅行缸里有 %s", progression_bowl_name()); break;
-    case BOWL_NO_AWAY:     snprintf(o, n, "在隔壁做客"); break;
-    case BOWL_NO_GIVING:   snprintf(o, n, "%s 正在送出", nm); break;
-    case BOWL_NO_FULL:     snprintf(o, n, "本缸满了"); break;
-    case BOWL_NO_KIND:     snprintf(o, n, "%s 住不了这儿", nm); break;
-    case BOWL_NO_WRITE:    snprintf(o, n, "没成，再试一次"); break;
-    case BOWL_NO_NOTE:     snprintf(o, n, "%s 还进不来", nm); break;   /* (this tank gave it away once: its gift note still stands) */
-    default:               snprintf(o, n, "现在移不了"); break;
+    case BOWL_NO_BUSY:     snprintf(o, n, "THE BOWL HAS %s", progression_bowl_name()); break;
+    case BOWL_NO_AWAY:     snprintf(o, n, "VISITING NEXT DOOR"); break;
+    case BOWL_NO_GIVING:   snprintf(o, n, "%s IS BEING GIVEN", nm); break;
+    case BOWL_NO_FULL:     snprintf(o, n, "THIS TANK IS FULL"); break;
+    case BOWL_NO_KIND:     snprintf(o, n, "%s CAN'T LIVE HERE", nm); break;
+    case BOWL_NO_WRITE:    snprintf(o, n, "THAT DID NOT WORK. TRY AGAIN"); break;
+    case BOWL_NO_NOTE:     snprintf(o, n, "%s CAN'T COME IN YET", nm); break;   /* (this tank gave it away once: its gift note still stands) */
+    default:               snprintf(o, n, "CAN'T MOVE RIGHT NOW"); break;
     }
 }
 static void bm_line(const tank_t *t, int why, const char *nm) { bm_line_to(t, why, nm, g_gm.line, sizeof g_gm.line); }
@@ -14036,15 +14036,15 @@ static void bm_paint(ctx_t *c, const tank_t *t, int step, int X, int Y, int W, i
     if (step == RENDER_GM_MOVE) {
         char l[24]; snprintf(l, sizeof l, "放 %s", nm);
         draw_text(c, FX, Y + 42, 2, 0xffffff, l);
-        draw_text(c, FX, Y + 64, 2, 0xffffff, "进");
+        draw_text(c, FX, Y + 64, 2, 0xffffff, "IN THE");
         draw_text(c, FX, Y + 86, 2, 0xffffff, "旅行缸？");
-        snprintf(a, sizeof a, "它在那儿等你"); snprintf(b, sizeof b, "放进鱼缸");
+        snprintf(a, sizeof a, "IT WAITS THERE UNTIL YOU"); snprintf(b, sizeof b, "LET IT INTO A TANK");
     } else {
         draw_text(c, FX, Y + 36, 1, LBL, "名字");
         draw_text(c, FX, Y + 46, 2, 0xffffff, nm);
         if (step == RENDER_GM_BOWL) {
-            draw_text(c, FX, Y + 72, 1, LBL, "等在");
-            draw_text(c, FX, Y + 82, 2, 0xffffff, "旅行缸里");
+            draw_text(c, FX, Y + 72, 1, LBL, "WAITING IN");
+            draw_text(c, FX, Y + 82, 2, 0xffffff, "THE TRAVEL BOWL");
             bowl_icon(c, PX + PW - BOWL_ICON - 4, PY + PH - BOWL_ICON - 3, true);
             why = progression_bowl_why(t);
             bm_bowl_line(t, a, sizeof a);
@@ -14066,10 +14066,10 @@ static int gm_fish(const tank_t *t) {
 static void gm_say(const tank_t *t, const char *why) { snprintf(g_gm.line, sizeof g_gm.line, "%s", why); g_gm.step = RENDER_GM_SAID; g_gm.step_t = t->clock; g_gm.by_tap = false; }
 /* (0.4.2) SELL / GIVE on a fry not yet welcomed (the only fish its welcome holds): lit, the welcome is on its way up;
    dark, it waits for the light (setup.c birth_waits), so say that. One line of the fish card: 26 letters at most. */
-const char *render_fry_first_line(const tank_t *t) { return tank_light_off(t) ? "开灯给小鱼起名" : "先给小鱼起名"; }
+const char *render_fry_first_line(const tank_t *t) { return tank_light_off(t) ? "LIGHT ON TO NAME THIS FRY" : "NAME THIS FRY FIRST"; }
 static const char *gm_why(const tank_t *t, int fish) {   /* keep-two as the GIVE counts it: fish of ours on their way out are gone (803f1d2) */
-    return t->fish[fish].born_away ? "在隔壁做客"   /* (a fry of ours not yet home: its welcome first - R-seam F4) */
-         : !progression_keeps_two(t, fish) ? "至少留两条鱼" : render_fry_first_line(t); }
+    return t->fish[fish].born_away ? "VISITING NEXT DOOR"   /* (a fry of ours not yet home: its welcome first - R-seam F4) */
+         : !progression_keeps_two(t, fish) ? "KEEP AT LEAST TWO FISH" : render_fry_first_line(t); }
 /* (0.4.3 audit r1, SLB-3) that door's tank can take this fish whole: it is 0.4.3 or later (it takes swaps), or the fish carries
    nothing an older tank would lose (progression_fish_needs_new) */
 static bool gm_door_ok(const tank_t *t, int fish, int e) {
@@ -14108,7 +14108,7 @@ static void gm_open(const tank_t *t, int fish) {
         if (e >= 0) g_gm.edge = (int8_t)e;
         return;
     }
-    if (e < 0 || e >= LINK_EDGES || !g_gm.peer[e]) { gm_say(t, "现在送不了"); g_gm.by_tap = true; return; }   /* (a tap opened it: W on its OK) */
+    if (e < 0 || e >= LINK_EDGES || !g_gm.peer[e]) { gm_say(t, "CANNOT BE GIVEN RIGHT NOW"); g_gm.by_tap = true; return; }   /* (a tap opened it: W on its OK) */
     g_gm.edge = (int8_t)e; g_gm.step = RENDER_GM_CONFIRM;
 }
 /* where the modal is now - the book and the doors move it on (and may close it) */
@@ -14120,10 +14120,10 @@ static int gm_eval(const tank_t *t) {
     if (step == RENDER_GM_SAID || step == RENDER_GM_WHY) return step;          /* (until OK) */
     int i = gm_fish(t);
     if (g && g->leaving_uid == g_gm.uid) { g_gm.on = false; return RENDER_GM_OFF; }   /* accepted: the card's GIVEN stamp takes it from here */
-    if (!g || i < 0) { gm_say(t, "现在送不了"); return g_gm.step; }
+    if (!g || i < 0) { gm_say(t, "CANNOT BE GIVEN RIGHT NOW"); return g_gm.step; }
     if (g->asking_uid == g_gm.uid || g->wait_uid == g_gm.uid || g->want_uid == g_gm.uid) step = RENDER_GM_ASKING;
     else if (g->said_uid == g_gm.uid && g->said_until - GIFT_SAID_S >= g_gm.asked) {   /* this gift's NO */
-        static const char *const SAID[] = { "对方说不用了", "对方鱼缸满了", "没回音", "", "现在送不了", GIVE_WHY_OLD };
+        static const char *const SAID[] = { "THEY SAID NO THANKS", "THEIR TANK IS FULL", "NO ANSWER CAME", "", "CANNOT BE GIVEN RIGHT NOW", GIVE_WHY_OLD };
         gm_say(t, SAID[g->said_reason <= GIFT_SAID_OLD ? g->said_reason : LINK_GIVE_NO_OTHER]);
         if (!g_gm.line[0]) g_gm.on = false;                                     /* (called off: nothing to say) */
         return g_gm.on ? g_gm.step : RENDER_GM_OFF;
@@ -14132,8 +14132,8 @@ static int gm_eval(const tank_t *t) {
     else if (!progression_fish_givable(t, i)) { snprintf(g_gm.line, sizeof g_gm.line, "%s", gm_why(t, i)); step = RENDER_GM_WHY; }
     else if (!g_gm.pick && g_gm.edge >= 0 && !gm_door_ok(t, i, g_gm.edge)) { snprintf(g_gm.line, sizeof g_gm.line, "%s", GIVE_WHY_OLD); step = RENDER_GM_WHY; }   /* (SLB-3) */
     else if (g_gm.pick) {
-        if (!gm_row_open(t, g, LINK_LEFT) && !gm_row_open(t, g, LINK_RIGHT)) { gm_say(t, "现在送不了"); return g_gm.step; }
-    } else if (g_gm.edge < 0 || !gm_row_open(t, g, g_gm.edge)) { gm_say(t, "现在送不了"); return g_gm.step; }
+        if (!gm_row_open(t, g, LINK_LEFT) && !gm_row_open(t, g, LINK_RIGHT)) { gm_say(t, "CANNOT BE GIVEN RIGHT NOW"); return g_gm.step; }
+    } else if (g_gm.edge < 0 || !gm_row_open(t, g, g_gm.edge)) { gm_say(t, "CANNOT BE GIVEN RIGHT NOW"); return g_gm.step; }
     if (step != g_gm.step) { g_gm.step = step; g_gm.step_t = t->clock; g_gm.by_tap = false; }   /* (an event moved it: G1 only) */
     return step;
 }
@@ -14212,10 +14212,10 @@ static void gm_paint(ctx_t *c, const tank_t *t, int step) {
     }
     char a[32], b[32];
     const bool swp_away = swp && gm_swap_away(t, i);   /* (one visiting ANOTHER tank waits for home; the partner's visitor can go - Strato 11-22) */
-    if (step == RENDER_GM_CONFIRM && swp_away) { snprintf(a, sizeof a, "%s 在做客", nm); snprintf(b, sizeof b, "等它回家再换"); }
-    else if (step == RENDER_GM_CONFIRM && swp) { snprintf(a, sizeof a, "对方鱼缸满了"); snprintf(b, sizeof b, "换他们的一条"); }
-    else if (step == RENDER_GM_CONFIRM) { snprintf(a, sizeof a, "它会住在那儿"); snprintf(b, sizeof b, "永远"); }
-    else if (step == RENDER_GM_ASKING) { snprintf(a, sizeof a, "正在问对方主人"); b[0] = 0; }
+    if (step == RENDER_GM_CONFIRM && swp_away) { snprintf(a, sizeof a, "%s IS VISITING", nm); snprintf(b, sizeof b, "SWAP WHEN IT IS HOME"); }
+    else if (step == RENDER_GM_CONFIRM && swp) { snprintf(a, sizeof a, "THEIR TANK IS FULL"); snprintf(b, sizeof b, "SWAP FOR ONE OF THEIRS"); }
+    else if (step == RENDER_GM_CONFIRM) { snprintf(a, sizeof a, "IT WOULD LIVE THERE"); snprintf(b, sizeof b, "FOR GOOD"); }
+    else if (step == RENDER_GM_ASKING) { snprintf(a, sizeof a, "ASKING THEIR KEEPER"); b[0] = 0; }
     else if (text_w(g_gm.line, 2) <= W - 24) { snprintf(a, sizeof a, "%s", g_gm.line); b[0] = 0; }
     else gm_split(g_gm.line, a, b, sizeof a);
     draw_text(c, X + (W - text_w(a, 2)) / 2, Y + 136, 2, 0xffffff, a);
@@ -14281,9 +14281,9 @@ int  render_give_modal_step(const tank_t *t) { return gm_eval(t); }
 void render_give_modal_close(void) { g_gm.on = false; }   /* (the director's `link modal off`: as BACK) */
 const char *render_give_modal_line(const tank_t *t) {
     int step = gm_eval(t);
-    if (step == RENDER_GM_MOVE) return "它在那儿等你";
+    if (step == RENDER_GM_MOVE) return "IT WAITS THERE UNTIL YOU";
     if (step == RENDER_GM_BOWL) { static char l[40]; bm_bowl_line(t, l, sizeof l); return l; }
-    return step == RENDER_GM_CONFIRM ? "它会住在那儿" : step == RENDER_GM_ASKING ? "正在问对方主人" : step == RENDER_GM_PICK ? "" : g_gm.line;
+    return step == RENDER_GM_CONFIRM ? "IT WOULD LIVE THERE" : step == RENDER_GM_ASKING ? "ASKING THEIR KEEPER" : step == RENDER_GM_PICK ? "" : g_gm.line;
 }
 void render_give_modal(const tank_t *t, uint16_t *fb, int stride) { if (!g_ms_in) gm_draw(t, fb, stride); }   /* (the keeper page draws its own) */
 bool render_give_modal_button(const tank_t *t, int which, int *x, int *y) {
@@ -14434,7 +14434,7 @@ static void sw_paint(ctx_t *c, const tank_t *t, int kind) {
                 if (i == 1 && badge >= 0 && badge < LINK_BADGES) { link_badge_draw(c, FX + 6, fy + 17, 6, badge, 255); vx += 16; }
                 draw_text(c, vx, fy + 10, 2, 0xffffff, V[i]);
             }
-            sw_center(c, X, Y + 140, "选你的一条", 0xffffff); sw_center(c, X, Y + 160, "送回去", 0xffffff);
+            sw_center(c, X, Y + 140, "PICK ONE OF YOURS", 0xffffff); sw_center(c, X, Y + 160, "TO SEND BACK", 0xffffff);
             rect_edge(c, X + 24, Y + 186, W - 48, 6, DIM);
             sw_two(c, X, Y, "PICK", "不用了");
             return;
@@ -14460,20 +14460,20 @@ static void sw_paint(ctx_t *c, const tank_t *t, int kind) {
     }
     const int LY = kind == SWC_I_ASKING || (kind == SWC_SAID && !pair) ? Y + 136 : Y + 146;
     switch (kind) {
-    case SWC_I_ASKING: snprintf(l1, sizeof l1, "正在问对方主人"); break;
-    case SWC_I_LAST: case SWC_R_CONFIRM: snprintf(l1, sizeof l1, "%s 去，%s 来", mn, tn); snprintf(l2, sizeof l2, "永远"); break;
-    case SWC_R_WAITING: snprintf(l1, sizeof l1, "正在问对方主人"); break;
-    case SWC_I_GOING: case SWC_R_GOING: snprintf(l1, sizeof l1, "出发了"); break;
+    case SWC_I_ASKING: snprintf(l1, sizeof l1, "ASKING THEIR KEEPER"); break;
+    case SWC_I_LAST: case SWC_R_CONFIRM: snprintf(l1, sizeof l1, "%s GOES, %s COMES", mn, tn); snprintf(l2, sizeof l2, "FOR GOOD"); break;
+    case SWC_R_WAITING: snprintf(l1, sizeof l1, "ASKING THEIR KEEPER"); break;
+    case SWC_I_GOING: case SWC_R_GOING: snprintf(l1, sizeof l1, "HERE THEY GO"); break;
     case SWC_SAID: switch (b->said.what) {
-        case SWAP_SAID_SWAPPED: snprintf(l1, sizeof l1, "%s 归他们了", mn); snprintf(l2, sizeof l2, "%s 归你了", tn); break;
-        case SWAP_SAID_THANKS: snprintf(l1, sizeof l1, "对方说不用了"); break;
-        case SWAP_SAID_ANSWER: snprintf(l1, sizeof l1, "没回音"); break;
-        case SWAP_SAID_CALLED_OFF: snprintf(l1, sizeof l1, "对方取消了"); break;
-        case SWAP_SAID_BUSY: snprintf(l1, sizeof l1, "现在不行"); snprintf(l2, sizeof l2, "稍后再试"); break;
-        case SWAP_SAID_FIRST: snprintf(l1, sizeof l1, "对方先问的"); break;
-        case SWAP_SAID_NOT_FINISHED: snprintf(l1, sizeof l1, "换鱼没完成"); snprintf(l2, sizeof l2, "%s 回来了", mn); break;
-        case SWAP_SAID_FULL: snprintf(l1, sizeof l1, "换鱼没完成"); snprintf(l2, sizeof l2, "本缸满了"); break;   /* (R3-1: its fish waits for a place) */
-        default: snprintf(l1, sizeof l1, "没换成"); if (mine.uid) snprintf(l2, sizeof l2, "%s 还是你的", mn); break;
+        case SWAP_SAID_SWAPPED: snprintf(l1, sizeof l1, "%s IS THEIRS NOW", mn); snprintf(l2, sizeof l2, "%s IS YOURS", tn); break;
+        case SWAP_SAID_THANKS: snprintf(l1, sizeof l1, "THEY SAID NO THANKS"); break;
+        case SWAP_SAID_ANSWER: snprintf(l1, sizeof l1, "NO ANSWER CAME"); break;
+        case SWAP_SAID_CALLED_OFF: snprintf(l1, sizeof l1, "THEY CALLED IT OFF"); break;
+        case SWAP_SAID_BUSY: snprintf(l1, sizeof l1, "NOT RIGHT NOW"); snprintf(l2, sizeof l2, "TRY AGAIN SOON"); break;
+        case SWAP_SAID_FIRST: snprintf(l1, sizeof l1, "THEY ASKED FIRST"); break;
+        case SWAP_SAID_NOT_FINISHED: snprintf(l1, sizeof l1, "THE SWAP DID NOT FINISH"); snprintf(l2, sizeof l2, "%s CAME BACK", mn); break;
+        case SWAP_SAID_FULL: snprintf(l1, sizeof l1, "THE SWAP DID NOT FINISH"); snprintf(l2, sizeof l2, "THIS TANK IS FULL"); break;   /* (R3-1: its fish waits for a place) */
+        default: snprintf(l1, sizeof l1, "THE SWAP DID NOT HAPPEN"); if (mine.uid) snprintf(l2, sizeof l2, "%s IS STILL YOURS", mn); break;
         } break;
     }
     if (l1[0]) sw_center(c, X, LY, l1, 0xffffff);
@@ -15167,10 +15167,10 @@ void render_milestones(const tank_t *t, uint16_t *fb, int stride) {
     }
     if (progression_bowl_has()) {                /* THE WAITING ROW (0.4.2): who is in the travel bowl, in words; a tap: its card */
         const int top = MSP_ROW_Y0 + MSP_WAIT_ROW * MSP_ROW_H;
-        char l[32]; snprintf(l, sizeof l, "%s 在旅行缸里等着", progression_bowl_name());
+        char l[32]; snprintf(l, sizeof l, "%s WAITS IN THE BOWL", progression_bowl_name());
         bowl_icon(&c, MSP_FISH_X - BOWL_ICON / 2, top + MSP_ROW_MID - BOWL_ICON / 2, true);
         draw_text(&c, 92, top + (MSP_ROW_H >= 40 ? 3 : 1), 2, 0xffffff, l);
-        draw_text(&c, 92, top + (MSP_ROW_H >= 40 ? 22 : 17), 2, MSP_TEAL, "点这儿放进来");
+        draw_text(&c, 92, top + (MSP_ROW_H >= 40 ? 22 : 17), 2, MSP_TEAL, "TAP HERE TO LET IT IN");
     }
     /* the tank's row (its sand dollar and balance went to the foot's UPGRADES, 0.4) */
     for (int x = 24; x < PAGE_W - 24; x++) px_blend(&c, x, MSP_TANK_Y - 4, MSP_DIM, 200);
@@ -15244,14 +15244,14 @@ void render_milestones(const tank_t *t, uint16_t *fb, int stride) {
             /* THE PARAGON (0.4.3): PARAGON and its part once it has evolved; ELDER beside a gold EVOLVE button while its
                three wait (drawn below, ms_evolve_box); SOMETHING IS HAPPENING through its last hour before */
             if (f->evo) snprintf(g_ms_caption, sizeof g_ms_caption, "鱼王 - %s", tank_evo_name(f->evo)[0] ? tank_evo_name(f->evo) : "?");
-            else if (progression_evo_sparkle(t, g_ms_row)) snprintf(g_ms_caption, sizeof g_ms_caption, "有动静了");
+            else if (progression_evo_sparkle(t, g_ms_row)) snprintf(g_ms_caption, sizeof g_ms_caption, "SOMETHING IS HAPPENING");
             else snprintf(g_ms_caption, sizeof g_ms_caption, "%s", STAGE_WORDS[f->stage & 3]);
             g_ms_caption2[0] = 0;                /* (its form: on MORE's FAMILY page since 0.4.2) */
             char gl[sizeof g_ms_sub];
             if (give_line(t, g_ms_row, gl, sizeof gl)) memcpy(g_ms_sub, gl, sizeof g_ms_sub);   /* GIVE has the line (0.4) */
-            else if (g_ms_sell_armed) snprintf(g_ms_sub, sizeof g_ms_sub, "再点一下，卖 %d", worth);   /* (the price left the button with the icons) */
+            else if (g_ms_sell_armed) snprintf(g_ms_sub, sizeof g_ms_sub, "TAP AGAIN TO SELL FOR %d", worth);   /* (the price left the button with the icons) */
             else if (can) snprintf(g_ms_sub, sizeof g_ms_sub, "值 %d 沙币", worth);
-            else if (g_ms_sell_asked) snprintf(g_ms_sub, sizeof g_ms_sub, "%s", f->away ? "在隔壁做客" : !progression_keeps_two(t, g_ms_row) ? "至少留两条鱼" : render_fry_first_line(t));
+            else if (g_ms_sell_asked) snprintf(g_ms_sub, sizeof g_ms_sub, "%s", f->away ? "VISITING NEXT DOOR" : !progression_keeps_two(t, g_ms_row) ? "KEEP AT LEAST TWO FISH" : render_fry_first_line(t));
             else g_ms_sub[0] = 0;                  /* (the line's room stays: the buttons never move) */
         }
         rect_fill(&c, X, Y, W, H, 0x04141a);
@@ -15581,16 +15581,16 @@ static int ms_open(const tank_t *t, int row, bool tank_row, bool fry_row, int k,
             bool away; int also, w = progression_breed_waits_for(t, &away, &also);
             if (w >= 0 && (progression_arrival_pending() || met == nreq)) {   /* SELECTIVE BREEDING (0.4.2 audit r2, SLP-1 / SPS-1): the steps
                                                                 are done but the pair cannot court yet - the fry waits for that fish, by name */
-                snprintf(g_ms_caption, sizeof g_ms_caption, "等 %s", t->fish[w].name);
-                if (!away) snprintf(g_ms_caption2, sizeof g_ms_caption2, "长大");
-                else if (also >= 0) snprintf(g_ms_caption2, sizeof g_ms_caption2, "等 %s 回家", t->fish[also].name);
-                else snprintf(g_ms_caption2, sizeof g_ms_caption2, "回家");
-                snprintf(g_ms_sub, sizeof g_ms_sub, "他们的小鱼随后到");
-            } else if (staged) { snprintf(g_ms_caption, sizeof g_ms_caption, "都齐了，小鱼");   /* the spawning, 2026-09-24 */
-                          snprintf(g_ms_caption2, sizeof g_ms_caption2, "会在水草里出生");
-                          snprintf(g_ms_sub, sizeof g_ms_sub, "在路上了"); }
-            else { snprintf(g_ms_caption, sizeof g_ms_caption, "条件都满足时，");     /* Strato's words, 2026-09-14 */
-                   snprintf(g_ms_caption2, sizeof g_ms_caption2, "新小鱼就要出生了");
+                snprintf(g_ms_caption, sizeof g_ms_caption, "WAITING FOR %s", t->fish[w].name);
+                if (!away) snprintf(g_ms_caption2, sizeof g_ms_caption2, "TO GROW UP");
+                else if (also >= 0) snprintf(g_ms_caption2, sizeof g_ms_caption2, "AND %s TO COME HOME", t->fish[also].name);
+                else snprintf(g_ms_caption2, sizeof g_ms_caption2, "TO COME HOME");
+                snprintf(g_ms_sub, sizeof g_ms_sub, "THEIR FRY COMES NEXT");
+            } else if (staged) { snprintf(g_ms_caption, sizeof g_ms_caption, "EVERY STEP IS DONE. A FRY");   /* the spawning, 2026-09-24 */
+                          snprintf(g_ms_caption2, sizeof g_ms_caption2, "WILL BE BORN IN THE GRASS");
+                          snprintf(g_ms_sub, sizeof g_ms_sub, "ON ITS WAY"); }
+            else { snprintf(g_ms_caption, sizeof g_ms_caption, "WHEN ALL NEEDS ARE MET, A");     /* Strato's words, 2026-09-14 */
+                   snprintf(g_ms_caption2, sizeof g_ms_caption2, "NEW FRY IS READY TO BE BORN");
                    snprintf(g_ms_sub, sizeof g_ms_sub, "已完成 %d/%d", met, nreq); }
             g_ms_lit = staged; g_ms_icon = NULL; g_ms_fish = -1; g_ms_fry = true;
         } else if (k < nreq) {                       /* a gate: the words, and where it stands */
@@ -15621,7 +15621,7 @@ static int ms_open(const tank_t *t, int row, bool tank_row, bool fry_row, int k,
             /* THE PARAGON (0.4.3): PARAGON and its part once it has evolved; ELDER beside a gold EVOLVE button while its
                three wait (drawn below, ms_evolve_box); SOMETHING IS HAPPENING through its last hour before */
             if (f->evo) snprintf(g_ms_caption, sizeof g_ms_caption, "鱼王 - %s", tank_evo_name(f->evo)[0] ? tank_evo_name(f->evo) : "?");
-            else if (progression_evo_sparkle(t, g_ms_row)) snprintf(g_ms_caption, sizeof g_ms_caption, "有动静了");
+            else if (progression_evo_sparkle(t, g_ms_row)) snprintf(g_ms_caption, sizeof g_ms_caption, "SOMETHING IS HAPPENING");
             else snprintf(g_ms_caption, sizeof g_ms_caption, "%s", STAGE_WORDS[f->stage & 3]);
             g_ms_caption2[0] = 0;                /* (its form: on MORE's FAMILY page since 0.4.2) */
             g_ms_lit = true; g_ms_icon = NULL; g_ms_fish = row;
@@ -15716,7 +15716,7 @@ void render_fish_removed(int idx) {
 }
 static void fmt_met(char *out, size_t n, uint32_t met) {
     int64_t now = clock_port_now_unix();
-    if (!met || now <= 0 || now < met) { snprintf(out, n, "在本屏上"); return; }   /* (a board without a clock) */
+    if (!met || now <= 0 || now < met) { snprintf(out, n, "ON THIS GLASS"); return; }   /* (a board without a clock) */
     uint32_t d = (uint32_t)((now - met) / 86400);
     if (d == 0) snprintf(out, n, "TODAY"); else if (d == 1) snprintf(out, n, "YESTERDAY"); else snprintf(out, n, "%u 天前", (unsigned)d);
 }
@@ -15956,25 +15956,25 @@ void render_notice(const tank_t *t, uint16_t *fb, int stride, int kind, int fish
     const int X = MSP_MODAL_X, W = MSP_MODAL_W, Y = MSP_MODAL_Y, H = MSP_MODAL_H;
     rect_fill(&c, X, Y, W, H, 0x04141a);
     rect_edge(&c, X, Y, W, H, MSP_TEAL); rect_edge(&c, X + 1, Y + 1, W - 2, H - 2, 0x1c2f36);
-    char title[FISH_NAME_MAX + 16] = "鱼缸", caption[40] = "";
+    char title[FISH_NAME_MAX + 16] = "THE TANK", caption[40] = "";
     const char *caption2 = NULL;                              /* a second line: the title and both move up */
     const char *evo_line2 = NULL;                             /* (0.4.3) the paragon's part, under the caption: nothing moves */
     const icon_t *ic = NULL;
     const fish_t *f = fish >= 0 && fish < t->n_fish ? &t->fish[fish] : NULL;
     if (kind == 6 || kind == 7 || kind == NOTICE_OLD_PARTNER) {   /* NOTICE_MODEL_DAMAGED (2026-10-21): the AI model is damaged; */
         if (kind == NOTICE_OLD_PARTNER) {                     /* (0.4.4) the tank just linked runs an older release: GIVE says the same */
-            snprintf(title, sizeof title, "版本太旧");               /* (Strato's words, 11-28: one line, broken where it fits) */
-            snprintf(caption, sizeof caption, "对方鱼缸要更新");
-            caption2 = "才能正常连接";
+            snprintf(title, sizeof title, "OLDER VERSION");               /* (Strato's words, 11-28: one line, broken where it fits) */
+            snprintf(caption, sizeof caption, "THEIR TANK NEEDS AN UPDATE");
+            caption2 = "TO LINK PROPERLY";
         } else if (kind == 7) {                                      /* NOTICE_WRONG_BOARD (0.3.9.3): this version is another board's */
             const char *w = pt_board_words(board_port_hw());
-            snprintf(title, sizeof title, "版本不对");
-            snprintf(caption, sizeof caption, "这是 %s", w ? w : "BOARD");
-            caption2 = "检查更新就能修好";
+            snprintf(title, sizeof title, "WRONG VERSION");
+            snprintf(caption, sizeof caption, "THIS IS THE %s", w ? w : "BOARD");
+            caption2 = "CHECK FOR UPDATES FIXES IT";
         } else {
-            snprintf(title, sizeof title, "AI 模型损坏了");
+            snprintf(title, sizeof title, "AI MODEL DAMAGED");
             snprintf(caption, sizeof caption, "REINSTALL AT POCKETANK.COM");
-            caption2 = "你的鱼没事";
+            caption2 = "YOUR FISH ARE SAFE";
         }
         /* a warning triangle with an exclamation mark: the shape says it, not the hue */
         const int TH = 34, PX = X + W / 2, PY = Y + 14;      /* apex at the top, base TH below */
@@ -15986,9 +15986,9 @@ void render_notice(const tank_t *t, uint16_t *fb, int stride, int kind, int fish
         rect_fill(&c, PX - 1, PY + 11, 3, 13, MSP_TEAL);      /* ! */
         rect_fill(&c, PX - 1, PY + 27, 3, 3, MSP_TEAL);
     } else if (kind == 5) {                                   /* NOTICE_LIGHTS_OUT (2026-10-03): the first double-tap that turned the light off */
-        snprintf(title, sizeof title, "灯灭了");
-        snprintf(caption, sizeof caption, "你双击了屏幕");
-        caption2 = "双击开灯";
+        snprintf(title, sizeof title, "LIGHTS OUT");
+        snprintf(caption, sizeof caption, "YOU DOUBLE-TAPPED THE GLASS");
+        caption2 = "DOUBLE-TAP TO TURN IT ON";
         /* a crescent moon: a disc with a bite out of it */
         const int R = 20, PX = X + W / 2 - 3, PY = Y + 36;
         for (int dy = -R; dy <= R; dy++) for (int dx = -R; dx <= R; dx++) {
@@ -15997,15 +15997,15 @@ void render_notice(const tank_t *t, uint16_t *fb, int stride, int kind, int fish
         }
     } else if (kind == 4) {                                   /* NOTICE_UPDATED (2026-09-30): the first boot of a new release */
         snprintf(title, sizeof title, "UPDATED");
-        snprintf(caption, sizeof caption, "鱼缸已更新到 V%s", PT_RELEASE);
+        snprintf(caption, sizeof caption, "YOUR TANK IS NOW V%s", PT_RELEASE);
         /* a tick in a ring, teal: the shape says it, not the hue */
         const int R = 22, PX = X + W / 2, PY = Y + 48;
         ring(&c, PX, PY, R, MSP_TEAL); ring(&c, PX, PY, R - 1, MSP_TEAL);
         for (int i = 0; i < 6; i++)  rect_fill(&c, PX - 11 + i, PY + i - 1, 3, 3, MSP_TEAL);
         for (int i = 0; i < 12; i++) rect_fill(&c, PX - 6 + i, PY + 4 - i, 3, 3, MSP_TEAL);
     } else if (kind == 3) {                                   /* NOTICE_LOW_BATTERY */
-        snprintf(title, sizeof title, "电量低");
-        snprintf(caption, sizeof caption, "请给鱼缸充电");
+        snprintf(title, sizeof title, "LOW BATTERY");
+        snprintf(caption, sizeof caption, "PLEASE CHARGE THE TANK");
         /* the pill, large: outline + nub, the last sliver lit red */
         const int PW = 60, PH = 28, PX = X + (W - PW) / 2, PY = Y + 34;
         rect_edge(&c, PX, PY, PW, PH, 0x9fb4b8); rect_edge(&c, PX + 1, PY + 1, PW - 2, PH - 2, 0x9fb4b8);
@@ -16013,19 +16013,19 @@ void render_notice(const tank_t *t, uint16_t *fb, int stride, int kind, int fish
         rect_fill(&c, PX + 4, PY + 4, 7, PH - 8, 0xf25b65);
     } else if (kind == NOTICE_EVOLVE || kind == NOTICE_PARAGON) {   /* THE PARAGON (0.4.3): READY TO EVOLVE (its three are rolled) / IS NOW A PARAGON */
         if (f) { snprintf(title, sizeof title, "%s", f->name);
-                 if (kind == NOTICE_EVOLVE) snprintf(caption, sizeof caption, "可以进化了");
+                 if (kind == NOTICE_EVOLVE) snprintf(caption, sizeof caption, "IS READY TO EVOLVE");
                  else { snprintf(caption, sizeof caption, "已成鱼王"); caption2 = tank_evo_name(f->evo); evo_line2 = caption2; }
                  render_fish_preview(fb, stride, X + W / 2, Y + (kind == NOTICE_PARAGON ? 36 : 48), f->size * (kind == NOTICE_PARAGON ? 1.2f : 1.6f), f->color, f->fin, f->accent, f,
                                      kind == NOTICE_PARAGON ? FISH_ROOM_ROW : FISH_ROOM_CARD, t->clock); }   /* (the paragon's card has a third line: its fish sits higher, in a row's room) */
     } else if (kind == 2) {                                   /* NOTICE_STAGE */
         if (f) { snprintf(title, sizeof title, "%s", f->name);
-                 snprintf(caption, sizeof caption, "现在是%s%s", f->stage == STAGE_ADULT || f->stage == STAGE_ELDER ? "AN" : "A", STAGE_WORDS[f->stage & 3]);
+                 snprintf(caption, sizeof caption, "IS NOW %s %s", f->stage == STAGE_ADULT || f->stage == STAGE_ELDER ? "AN" : "A", STAGE_WORDS[f->stage & 3]);
                  render_fish_preview(fb, stride, X + W / 2, Y + 48, f->size * 1.6f, f->color, f->fin, f->accent, f, FISH_ROOM_CARD, t->clock); }
     } else if (kind == 1) {                                   /* NOTICE_TANK_MILESTONE */
         for (int k = 0; k < TANK_BADGE_N; k++) if (TANK_BADGES[k].bit == bit) ic = TANK_BADGES[k].icon;
         int bi = 0; while (bi < 31 && !(bit & (1u << bi))) bi++;
         snprintf(caption, sizeof caption, "%s", bi < TMS_COUNT ? TMS_NAMES[bi] : "");
-        if (bit == TMS_FIRST_SALE) caption2 = "小鱼已上架商店";   /* what the sale opened (0.3.5) */
+        if (bit == TMS_FIRST_SALE) caption2 = "FRY NOW IN THE SHOP";   /* what the sale opened (0.3.5) */
         if (!ic && t->n_fish) {                               /* a population milestone: the fish that made the count (F3) */
             const fish_t *n = &t->fish[fish >= 0 && fish < t->n_fish ? fish : progression_newest(t)];   /* (the notice's own: R-seam S2) */
             render_fish_preview(fb, stride, X + W / 2, Y + 48, n->size * 1.6f, n->color, n->fin, n->accent, n, FISH_ROOM_CARD, t->clock);
@@ -16062,7 +16062,7 @@ static void xt_heart(ctx_t *c, int cx, int top, int r, uint32_t rgb) {   /* two 
 void render_xt_notice(uint16_t *fb, int stride) {
     ctx_t c = ctx_page(fb, stride);
     const int X = MSP_MODAL_X, W = MSP_MODAL_W, Y = MSP_MODAL_Y, H = MSP_MODAL_H;
-    static const char *const L1 = "谢谢支持", *const L2 = "连按两下 BOOT", *const L3 = "回到鱼缸。";
+    static const char *const L1 = "THANK YOU FOR YOUR SUPPORT", *const L2 = "PRESS BOOT TWICE", *const L3 = "TO RETURN TO TANKS.";
     rect_fill(&c, X, Y, W, H, 0x04141a);
     rect_edge(&c, X, Y, W, H, MSP_TEAL); rect_edge(&c, X + 1, Y + 1, W - 2, H - 2, 0x1c2f36);
     xt_heart(&c, X + W / 2, Y + 20, 9, MSP_TEAL);
@@ -16127,8 +16127,8 @@ int  render_price_w(int price) { char n[16]; snprintf(n, sizeof n, "%d", price);
 /* "YOU HAVE" and the balance with its coin, centred in X..X+W at y, quiet: a balance is sand dollars, so its coin says so (0.4.4: the lab's
    lines had it, the shop's other six showed a bare number) */
 static void have_line(ctx_t *c, int X, int W, int y, int bal) {
-    const int w = text_w("你有 ", 2) + render_price_w(bal), x1 = X + (W - w) / 2;
-    draw_text(c, x1, y, 2, MSP_QUIET, "你有"); price_tag(c, x1 + text_w("你有 ", 2), y, bal, MSP_QUIET);
+    const int w = text_w("YOU HAVE ", 2) + render_price_w(bal), x1 = X + (W - w) / 2;
+    draw_text(c, x1, y, 2, MSP_QUIET, "YOU HAVE"); price_tag(c, x1 + text_w("YOU HAVE ", 2), y, bal, MSP_QUIET);
 }
 /* the FRY row (0.3.5): the first row once a fish has been sold. Rows are
  * numbered across the pages; row 0 is FRY when it shows, the items after */
@@ -16227,7 +16227,7 @@ static int fry_first_left(void) {
     return -1;
 }
 /* SELECTIVE BREEDING's row and modal (0.4.2): a tool, not a piece - owned for good, never sold or shelved */
-static const char *const BREED_NAME = "定向繁育", *const BREED_W1 = "选下一条小鱼的", *const BREED_W2 = "两位父母";
+static const char *const BREED_NAME = "定向繁育", *const BREED_W1 = "A TOOL TO CHOOSE THE TWO", *const BREED_W2 = "PARENTS OF YOUR NEXT FRY";
 static void shop_breed_row(ctx_t *c, const tank_t *t, int top) {
     const bool owned = progression_breed_owned(t), can = t->sd_balance >= SD_PRICE_BREED;
     if (owned) blit_icon(c, 32, top, &icon_shop_breed, 255); else blit_icon_locked(c, 32, top, &icon_shop_breed);
@@ -16260,7 +16260,7 @@ static void shop_breed_modal(ctx_t *c, const tank_t *t) {
 }
 /* THE FISH LAB's row and modal (0.4.3 item 10): the board's, as SELECTIVE BREEDING is. Not owned: UNLOCK. Owned: OPEN
    leads to the creator's pages (a fry made there is SD_PRICE_LAB_FRY, said on the row and asked for at the tube) */
-static const char *const LAB_NAME = "鱼实验室", *const LAB_W1 = "自己设计一条小鱼", *const LAB_W2 = "再放进鱼缸";
+static const char *const LAB_NAME = "鱼实验室", *const LAB_W1 = "DESIGN A FRY OF YOUR OWN", *const LAB_W2 = "AND POUR IT INTO THE TANK";
 static void lab_icon(ctx_t *c, int x, int y, int s, bool lit) {            /* a little corked tube with a fry in it: 32 x 32 at s = 1 */
     const uint32_t glass = lit ? LAB_GLASS : 0x3a5560, water = lit ? LAB_WATER : 0x16303a, cork = lit ? LAB_CORK : 0x4a4038, fish = lit ? 0xff8fab : 0x55707a;
     fill_ellipse(c, x + 16 * s, y + 23 * s, 7 * s, 7 * s, glass, 255); rect_fill(c, x + 9 * s, y + 8 * s, 14 * s, 15 * s, glass);
@@ -16286,13 +16286,13 @@ const char *render_shop_row_word(const tank_t *t, int row) {
    LIGHT ON when that welcome waits for the light as the keeper set it, setup_welcome_waits_light) */
 const char *render_shop_why_line(const tank_t *t, int row) {
     if (row == SHOP_ROW_LAB ? progression_lab_why(t) == LAB_FULL : progression_fish_held(t) >= POP_CAP) return row == SHOP_ROW_LAB ? "你的鱼缸满了" : "鱼缸满了";
-    return setup_welcome_waits_light(t) ? "开灯给小鱼起名" : "迎接新小鱼";
+    return setup_welcome_waits_light(t) ? "LIGHT ON TO NAME THE FRY" : "迎接新小鱼";
 }
 static void shop_lab_row(ctx_t *c, const tank_t *t, int top) {
     const bool owned = progression_lab_owned(t), can = t->sd_balance >= SD_PRICE_LAB;
     lab_icon(c, 32, top, 1, owned);
     draw_text(c, 76, top + 2, 2, 0xffffff, LAB_NAME);
-    if (owned) { draw_text(c, 76, top + 20, 2, MSP_TEAL, "小鱼"); price_tag(c, 76 + text_w("一条小鱼 ", 2), top + 20, SD_PRICE_LAB_FRY, MSP_TEAL); }
+    if (owned) { draw_text(c, 76, top + 20, 2, MSP_TEAL, "A FRY"); price_tag(c, 76 + text_w("A FRY ", 2), top + 20, SD_PRICE_LAB_FRY, MSP_TEAL); }
     else price_tag(c, 76, top + 20, SD_PRICE_LAB, can ? MSP_TEAL : MSP_QUIET);
     /* owned: OPEN - or, said on the button as the fry's row says it, why not now (a full tank; short of a fry's price) */
     const int why = owned ? progression_lab_why(t) : LAB_OK;
@@ -16313,11 +16313,11 @@ static void shop_lab_modal(ctx_t *c, const tank_t *t) {
     const int bx = X + (W - MSP_HOW_W) / 2, by = Y + H - 12 - MSP_HOW_H;
     char line[32]; const int price = owned ? SD_PRICE_LAB_FRY : SD_PRICE_LAB;
     snprintf(line, sizeof line, "%d", price);
-    int pw = 20 + text_w(line, 2) + (owned ? text_w("每条小鱼 ", 2) : 0), x0 = X + (W - pw) / 2;
-    if (owned) { draw_text(c, x0, Y + 164, 2, 0xffffff, "每条小鱼"); x0 += text_w("每条小鱼 ", 2); }
+    int pw = 20 + text_w(line, 2) + (owned ? text_w("EACH FRY ", 2) : 0), x0 = X + (W - pw) / 2;
+    if (owned) { draw_text(c, x0, Y + 164, 2, 0xffffff, "EACH FRY"); x0 += text_w("EACH FRY ", 2); }
     price_tag(c, x0, Y + 164, price, owned || can ? 0xffffff : MSP_QUIET);
-    if (!owned && !can) { const int w = text_w("你有 ", 2) + render_price_w((int)t->sd_balance), x1 = X + (W - w) / 2;   /* (a balance is sand dollars: its coin says so) */
-                          draw_text(c, x1, Y + 184, 2, MSP_QUIET, "你有"); price_tag(c, x1 + text_w("你有 ", 2), Y + 184, (int)t->sd_balance, MSP_QUIET); }
+    if (!owned && !can) { const int w = text_w("YOU HAVE ", 2) + render_price_w((int)t->sd_balance), x1 = X + (W - w) / 2;   /* (a balance is sand dollars: its coin says so) */
+                          draw_text(c, x1, Y + 184, 2, MSP_QUIET, "YOU HAVE"); price_tag(c, x1 + text_w("YOU HAVE ", 2), Y + 184, (int)t->sd_balance, MSP_QUIET); }
     /* owned, and it cannot be opened now: no button at all - the card says why, in the button's place, in plain words
        (Strato on the glass, 11-21: a full tank dropped him back in the tank without a word; then: no OPEN when it is full) */
     const int why = owned ? progression_lab_why(t) : LAB_OK;
@@ -16325,8 +16325,8 @@ static void shop_lab_modal(ctx_t *c, const tank_t *t) {
         const int ty = by + (MSP_HOW_H - 14) / 2;
         if (why != LAB_SHORT) { snprintf(line, sizeof line, "%s", render_shop_why_line(t, SHOP_ROW_LAB));   /* (PE-3: the fry card's words) */
                                 draw_text(c, X + (W - text_w(line, 2)) / 2, ty, 2, 0xffffff, line); }
-        else { const int w = text_w("你有 ", 2) + render_price_w((int)t->sd_balance), x1 = X + (W - w) / 2;
-               draw_text(c, x1, ty, 2, 0xffffff, "你有"); price_tag(c, x1 + text_w("你有 ", 2), ty, (int)t->sd_balance, 0xffffff); }
+        else { const int w = text_w("YOU HAVE ", 2) + render_price_w((int)t->sd_balance), x1 = X + (W - w) / 2;
+               draw_text(c, x1, ty, 2, 0xffffff, "YOU HAVE"); price_tag(c, x1 + text_w("YOU HAVE ", 2), ty, (int)t->sd_balance, 0xffffff); }
         return;
     }
     const char *b = owned ? "OPEN" : "解锁";
@@ -16631,7 +16631,7 @@ void render_shop(const tank_t *t, uint16_t *fb, int stride) {
         draw_text(&c, X + (W - text_w("怎么赚", 3)) / 2, Y + 14, 3, 0xffffff, "怎么赚");
         const char *const *lines = progression_sd_earn_lines();
         for (int i = 0; lines[i]; i++) draw_text(&c, X + 14, Y + 50 + i * 24, 2, MSP_TEAL, lines[i]);
-        draw_text(&c, X + (W - text_w("点一下关闭", 2)) / 2, Y + H - 24, 2, MSP_QUIET, "点一下关闭");
+        draw_text(&c, X + (W - text_w("TAP TO CLOSE", 2)) / 2, Y + H - 24, 2, MSP_QUIET, "TAP TO CLOSE");
         return;
     }
     if (g_shp_modal == SHP_MODAL_FRY) { shop_fry_modal(&c, t, fb, stride); return; }
@@ -16708,8 +16708,8 @@ void render_shop(const tank_t *t, uint16_t *fb, int stride) {
         if (shelved) shelf_slot(&c, X + (W - 64) / 2, Y + 14, t, g_shp_modal, 2);   /* over the icon: the critter in its jar */
         _Static_assert(CRIT_CAP == 5, "the words say FIVE CRITTERS: change them with the cap");
         if (shelved && full) {
-            draw_text(&c, X + (W - text_w("最多养五只", 2)) / 2, Y + 148, 2, 0xffffff, "最多养五只");
-            draw_text(&c, X + (W - text_w("收起一只腾地方", 2)) / 2, Y + 168, 2, MSP_QUIET, "收起一只腾地方");
+            draw_text(&c, X + (W - text_w("FIVE CRITTERS IS THE MOST", 2)) / 2, Y + 148, 2, 0xffffff, "FIVE CRITTERS IS THE MOST");
+            draw_text(&c, X + (W - text_w("SHELVE ONE TO MAKE ROOM", 2)) / 2, Y + 168, 2, MSP_QUIET, "SHELVE ONE TO MAKE ROOM");
             button(&c, cb, by, SHP_BTN_W, MSP_HOW_H, 0x1c2f36, MSP_DIM, "放回去", 2);
         } else if (shelved) {
             draw_text(&c, X + (W - text_w("在架上", 2)) / 2, Y + 156, 2, MSP_TEAL, "在架上");   /* (no RESTING: room round the button) */
@@ -16732,14 +16732,14 @@ void render_shop(const tank_t *t, uint16_t *fb, int stride) {
         if (shelf_line(t, g_shp_modal, sub, sizeof sub)) draw_text(&c, X + (W - text_w(sub, 2)) / 2, Y + 184, 2, MSP_QUIET, sub);
         button(&c, SHP_TWO_X0, by, MSP_HOW_W, MSP_HOW_H, 0x1c2f36, MSP_TEAL, shelved ? "摆放" : "移动", 2);
         if (!shelved) button(&c, SHP_TWO_X1, by, MSP_HOW_W, MSP_HOW_H, 0x1c2f36, MSP_TEAL, "收起", 2);
-        else if (g_shp_sell_armed) { snprintf(sub, sizeof sub, "+%d，卖吗？", progression_sell_value_of(t, g_shp_modal));
+        else if (g_shp_sell_armed) { snprintf(sub, sizeof sub, "+%d OK?", progression_sell_value_of(t, g_shp_modal));
                                      button(&c, SHP_TWO_X1, by, MSP_HOW_W, MSP_HOW_H, MSP_TEAL, MSP_TEAL, sub, 2);
                                      draw_text(&c, SHP_TWO_X1 + (MSP_HOW_W - text_w(sub, 2)) / 2, by + (MSP_HOW_H - 14) / 2, 2, MSP_INK, sub); }
         else button(&c, SHP_TWO_X1, by, MSP_HOW_W, MSP_HOW_H, 0x1c2f36, MSP_DIM, "卖掉", 2);
     } else if (owned) draw_text(&c, X + (W - text_w("在鱼缸里", 2)) / 2, by + 8, 2, MSP_TEAL, "在鱼缸里");
     else if (full) {                                          /* a critter past the cap (0.4.2): why UNLOCK is dim */
-        draw_text(&c, X + (W - text_w("最多养五只", 2)) / 2, Y + 148, 2, 0xffffff, "最多养五只");
-        draw_text(&c, X + (W - text_w("收起一只腾地方", 2)) / 2, Y + 168, 2, MSP_QUIET, "收起一只腾地方");
+        draw_text(&c, X + (W - text_w("FIVE CRITTERS IS THE MOST", 2)) / 2, Y + 148, 2, 0xffffff, "FIVE CRITTERS IS THE MOST");
+        draw_text(&c, X + (W - text_w("SHELVE ONE TO MAKE ROOM", 2)) / 2, Y + 168, 2, MSP_QUIET, "SHELVE ONE TO MAKE ROOM");
         button(&c, bx, by, MSP_HOW_W, MSP_HOW_H, 0x1c2f36, MSP_DIM, "解锁", 2);
     } else {
         char line[32]; snprintf(line, sizeof line, "%d", it->price);
@@ -17096,7 +17096,7 @@ void render_settings(const tank_t *t, uint16_t *fb, int stride, int bright_pct, 
        picture turns as the finger lifts) | GRAPHICS */
     set_tiles(&c, t);
 #if TANK_WORN
-    draw_text(&c, SET_LABEL_X, SET_NOTE5_Y, 2, MSP_QUIET, "是不是戴反了？");
+    draw_text(&c, SET_LABEL_X, SET_NOTE5_Y, 2, MSP_QUIET, "WORN THE OTHER WAY AROUND?");
 #endif
     /* the firmware version, hugging the bottom left of the frame (6 px up,
        on the labels' x; the bezel's curve is clear there), small (8 px) and
@@ -17367,16 +17367,16 @@ void render_link_sd_line(const char *l1, const char *l2, double clock, float sec
 void render_link_sd_news(int kind, int edge, int amount, int verdict, double clock) {
     char a[40], b[40] = "";
     switch (kind) {
-    case TL_SD_SENDING:  snprintf(a, sizeof a, "正在送 %d 沙币", amount); break;
-    case TL_SD_SENT:     snprintf(a, sizeof a, "已送 %d 沙币", amount); snprintf(b, sizeof b, "对方收到了"); render_link_coin_spin(edge, clock); break;
-    case TL_SD_GOT:      snprintf(a, sizeof a, "收到 %d 沙币", amount); snprintf(b, sizeof b, "来自隔壁"); render_link_coin_spin(edge, clock); break;
-    case TL_SD_BACK:     snprintf(a, sizeof a, verdict == SDG_V_FULL ? "对方沙币太多了" : "对方收不了");   /* (BAD, OLD: the plain words) */
-                         snprintf(b, sizeof b, "你的 %d 回来了", amount); break;
-    case TL_SD_BUSY:     snprintf(a, sizeof a, "还在送上一笔"); snprintf(b, sizeof b, "稍后再试"); break;
-    case TL_SD_BACK_LATE: snprintf(a, sizeof a, "没人收"); snprintf(b, sizeof b, "你的 %d 回来了", amount); break;
-    case TL_SD_NO_DOOR:  snprintf(a, sizeof a, "门关了"); snprintf(b, sizeof b, "什么都没送出"); break;
-    case TL_SD_NO_FUNDS: snprintf(a, sizeof a, "沙币不够"); snprintf(b, sizeof b, "什么都没送出"); break;
-    case TL_SD_NO_SAVE:  snprintf(a, sizeof a, "出问题了"); snprintf(b, sizeof b, "什么都没送出"); break;
+    case TL_SD_SENDING:  snprintf(a, sizeof a, "SENDING %d SAND DOLLARS", amount); break;
+    case TL_SD_SENT:     snprintf(a, sizeof a, "SENT %d SAND DOLLARS", amount); snprintf(b, sizeof b, "THEY HAVE THEM NOW"); render_link_coin_spin(edge, clock); break;
+    case TL_SD_GOT:      snprintf(a, sizeof a, "GOT %d SAND DOLLARS", amount); snprintf(b, sizeof b, "FROM NEXT DOOR"); render_link_coin_spin(edge, clock); break;
+    case TL_SD_BACK:     snprintf(a, sizeof a, verdict == SDG_V_FULL ? "THEIR TANK HAS TOO MANY" : "THEY COULD NOT TAKE THEM");   /* (BAD, OLD: the plain words) */
+                         snprintf(b, sizeof b, "YOUR %d CAME BACK", amount); break;
+    case TL_SD_BUSY:     snprintf(a, sizeof a, "STILL SENDING THE LAST ONE"); snprintf(b, sizeof b, "TRY AGAIN SOON"); break;
+    case TL_SD_BACK_LATE: snprintf(a, sizeof a, "NOBODY TOOK THEM"); snprintf(b, sizeof b, "YOUR %d CAME BACK", amount); break;
+    case TL_SD_NO_DOOR:  snprintf(a, sizeof a, "THE DOOR CLOSED"); snprintf(b, sizeof b, "NOTHING WAS SENT"); break;
+    case TL_SD_NO_FUNDS: snprintf(a, sizeof a, "NOT ENOUGH SAND DOLLARS"); snprintf(b, sizeof b, "NOTHING WAS SENT"); break;
+    case TL_SD_NO_SAVE:  snprintf(a, sizeof a, "SOMETHING WENT WRONG"); snprintf(b, sizeof b, "NOTHING WAS SENT"); break;
     default: return;                                  /* (TL_SD_REFUSED: the giver's glass says it) */
     }
     render_link_sd_line(a, b, clock, kind == TL_SD_SENDING ? 30.0f : 6.0f);   /* (SENDING stays until the answer replaces it) */
@@ -17511,14 +17511,14 @@ void render_link_mode(const link_view_t *v, uint16_t *fb, int stride, double tcl
     bool two = v->edge[0].state == LV_TWO || v->edge[1].state == LV_TWO;
     bool ours = v->edge[0].state == LV_ARMED || v->edge[1].state == LV_ARMED;
     const char *l1, *l2;
-    if (two)               { l1 = "两台鱼缸都在问";         l2 = "一次只能连一台"; }
-    else if (asked)        { l1 = "有鱼缸在请求连接";             l2 = "按住发光的箭头"; }
-    else if (ours)         { l1 = "请求中…";                    l2 = "按住另一台的箭头"; }
-    else if (open)         { l1 = "已连接！门开了";     l2 = "点完成，看它们游过去"; }
-    else if (!v->n_near)   { l1 = "在另一台上打开连接";  l2 = "再把两台并排"; }
-    else                   { l1 = "把鱼缸并排";   l2 = "按住相接的箭头"; }
+    if (two)               { l1 = "TWO TANKS ARE ASKING";         l2 = "ONLY ONE AT A TIME"; }
+    else if (asked)        { l1 = "A TANK IS ASKING";             l2 = "HOLD THE GLOWING ARROW"; }
+    else if (ours)         { l1 = "ASKING...";                    l2 = "HOLD THE OTHER TANK'S ARROW"; }
+    else if (open)         { l1 = "LINKED! THE DOOR IS OPEN";     l2 = "TAP DONE TO WATCH THEM SWIM"; }
+    else if (!v->n_near)   { l1 = "OPEN LINK ON THE OTHER TANK";  l2 = "AND PUT THEM SIDE BY SIDE"; }
+    else                   { l1 = "PUT THE TANKS SIDE BY SIDE";   l2 = "HOLD THE ARROWS THAT TOUCH"; }
     if (open && tclock < g_link_sdl_until && tclock > g_link_sdl_until - 60) { l1 = g_link_sdl[0]; l2 = g_link_sdl[1]; }   /* a gift's news (0.4.2) */
-    else if (open && (v->edge[0].sd || v->edge[1].sd) && !asked && !two && !ours) l2 = "金币能送沙币";
+    else if (open && (v->edge[0].sd || v->edge[1].sd) && !asked && !two && !ours) l2 = "THE COIN SENDS SAND DOLLARS";
     link_line(&c, LINK_HINT_Y, l1, 0xffffff);
     link_line(&c, LINK_HINT_Y + 22, l2, 0x9fd8e2);
     /* NEARBY: every tank in link mode that is heard */
@@ -17606,8 +17606,8 @@ void render_link_drift(const link_view_t *v, uint16_t *fb, int stride, double cl
     const int W = 336, H = 164, X = PAGE_X + (PAGE_W - W) / 2, Y = PAGE_Y + LINK_DRIFT_Y;
     shade_box(&c, X, Y, W, H);
     rect_edge(&c, X, Y, W, H, 0xffffff); rect_edge(&c, X + 1, Y + 1, W - 2, H - 2, 0x9fd8e2);
-    static const char *const GRACE[4] = { "鱼缸移开了", "把它们并排回去", "并保持不动", "不然鱼会游回家" };
-    static const char *const HOME[4]  = { "鱼缸移开了", "鱼正在游回家", "门随后会关上", "" };   /* past the grace */
+    static const char *const GRACE[4] = { "THE TANKS DRIFTED", "PUT THEM BACK SIDE BY SIDE", "AND KEEP THEM STILL", "OR THE FISH WILL SWIM HOME" };
+    static const char *const HOME[4]  = { "THE TANKS DRIFTED", "THE FISH ARE SWIMMING HOME", "THEN THE DOOR CLOSES", "" };   /* past the grace */
     const char *const *L = v->drift_homeward ? HOME : GRACE;
     for (int i = 0; i < 4; i++) draw_text(&c, X + (W - text_w(L[i], 2)) / 2, Y + 12 + i * 22, 2, i ? 0x9fd8e2 : 0xffffff, L[i]);
     float left = v->drift_ms_left / (float)(v->drift_homeward ? LINK_HOMEWARD_MS : LINK_DRIFT_GRACE_MS); left = left < 0 ? 0 : left > 1 ? 1 : left;
@@ -17696,7 +17696,7 @@ void render_advanced(uint16_t *fb, int stride, int pick_mah, int pick_ma, int se
     /* TOUCH */
     draw_text(&c, SET_LABEL_X, SET_ROW1_Y, 2, MSP_TEAL, "触摸");
     button(&c, SET_SEG_X, SET_SEG_Y(SET_ROW1_Y), SET_SPAN_W, SET_SEG_H, 0x1c2f36, MSP_TEAL, "校准", 2);
-    draw_text(&c, SET_LABEL_X, SET_SEG_Y(SET_ROW1_Y) + SET_SEG_H + 10, 2, MSP_QUIET, "点不准？");
+    draw_text(&c, SET_LABEL_X, SET_SEG_Y(SET_ROW1_Y) + SET_SEG_H + 10, 2, MSP_QUIET, "TAPS MISSING THEIR MARK?");
     /* BATTERY: < 800 MAH > */
     int y = SET_SEG_Y(ADV_BAT_ROW);
     int bx = SET_SEG_X + SET_ARW_W + 4, bw = SET_SPAN_W - 2 * (SET_ARW_W + 4);
@@ -17717,7 +17717,7 @@ void render_advanced(uint16_t *fb, int stride, int pick_mah, int pick_ma, int se
         lit_button(&c, SET_SEG_X, ADV_SET_Y, SET_SPAN_W, ADV_SET_H, txt);
         snprintf(txt, sizeof txt, "当前 %d 毫安时", set_mah);
         draw_text(&c, SET_LABEL_X, ADV_SET_Y + (ADV_SET_H - 14) / 2, 2, MSP_QUIET, txt);
-    } else draw_text(&c, SET_LABEL_X, y + SET_SEG_H + 32, 2, MSP_QUIET, "按电池上的容量选");
+    } else draw_text(&c, SET_LABEL_X, y + SET_SEG_H + 32, 2, MSP_QUIET, "MATCH THE SIZE ON YOUR BATTERY");
     button(&c, SET_CLOSE_X, SET_FOOT_Y, MSP_CLOSE_W, MSP_CLOSE_H, 0x1c2f36, MSP_TEAL, "返回", 2);
 }
 int render_advanced_tap(float x, float y) {
@@ -17744,13 +17744,13 @@ void render_battery_warning(uint16_t *fb, int stride, int cell_mah, int charge_m
         draw_text(&c, x0 + sw + gap, SET_TITLE_Y, 3, 0xffffff, "警告");
     }
     int y = SET_TITLE_Y + 42;
-    text_centre(&c, y, 2, 0xffffff, "只适用于更大的电池。"); y += 30;
-    snprintf(txt, sizeof txt, "鱼缸会以 %d 毫安充电。", charge_ma);
+    text_centre(&c, y, 2, 0xffffff, "ONLY FOR A BIGGER BATTERY."); y += 30;
+    snprintf(txt, sizeof txt, "THE TANK WILL CHARGE AT %d MA.", charge_ma);
     text_centre(&c, y, 2, MSP_TEAL, txt); y += 22;
-    text_centre(&c, y, 2, MSP_TEAL, "小电池用这么大电流"); y += 22;
-    text_centre(&c, y, 2, MSP_TEAL, "充电太快会发热、鼓包"); y += 22;
-    text_centre(&c, y, 2, MSP_TEAL, "甚至起火。"); y += 30;
-    text_centre(&c, y, 2, 0xffffff, "看电池上印的容量。");
+    text_centre(&c, y, 2, MSP_TEAL, "A SMALLER BATTERY CHARGED THIS"); y += 22;
+    text_centre(&c, y, 2, MSP_TEAL, "FAST CAN GET HOT, SWELL UP"); y += 22;
+    text_centre(&c, y, 2, MSP_TEAL, "OR CATCH FIRE."); y += 30;
+    text_centre(&c, y, 2, 0xffffff, "READ THE SIZE PRINTED ON IT.");
     {   /* the box: [x]  MY BATTERY IS 800 MAH / OR BIGGER */
         snprintf(txt, sizeof txt, "我的电池是 %d 毫安时", cell_mah);
         int bs = ADV_WARN_BOX, gap = 14, tw = text_w(txt, 2), x0 = (PAGE_W - bs - gap - tw) / 2, by = ADV_WARN_BOX_Y;
@@ -17762,7 +17762,7 @@ void render_battery_warning(uint16_t *fb, int stride, int cell_mah, int charge_m
                 rect_fill(&c, px, py - 1, 2, 4, MSP_INK);
             }
         draw_text(&c, x0 + bs + gap, by, 2, 0xffffff, txt);
-        draw_text(&c, x0 + bs + gap, by + 20, 2, 0xffffff, "或更大");
+        draw_text(&c, x0 + bs + gap, by + 20, 2, 0xffffff, "OR BIGGER");
     }
     button(&c, SET_UPD_X, SET_FOOT_Y, SET_UPD_W, MSP_CLOSE_H, 0x1c2f36, MSP_TEAL, "取消", 2);
     if (checked) lit_button(&c, ADV_CONT_X, SET_FOOT_Y, ADV_CONT_W, MSP_CLOSE_H, "继续");
@@ -17787,10 +17787,10 @@ void render_touch_intro(uint16_t *fb, int stride, bool own_in_use, const char *m
     rect_fill(&c, -PAGE_X, -PAGE_Y, TANK_W, TANK_H, MSP_INK);
     text_centre(&c, SET_TITLE_Y, 3, 0xffffff, "触摸");
     int y = SET_TITLE_Y + 46;
-    text_centre(&c, y, 2, MSP_TEAL, "按平时那样拿着鱼缸"); y += 22;
-    text_centre(&c, y, 2, MSP_TEAL, "就行。"); y += 34;
-    text_centre(&c, y, 2, MSP_TEAL, "会出现九个十字。"); y += 22;
-    text_centre(&c, y, 2, MSP_TEAL, "点每个十字的中间。");
+    text_centre(&c, y, 2, MSP_TEAL, "HOLD THE TANK THE WAY"); y += 22;
+    text_centre(&c, y, 2, MSP_TEAL, "YOU USUALLY DO."); y += 34;
+    text_centre(&c, y, 2, MSP_TEAL, "NINE CROSSES COME UP."); y += 22;
+    text_centre(&c, y, 2, MSP_TEAL, "TAP THE MIDDLE OF EACH ONE.");
     lit_button(&c, (PAGE_W - ADV_START_W) / 2, ADV_START_Y, ADV_START_W, SET_SEG_H, "START");
     if (own_in_use) button(&c, (PAGE_W - ADV_RESET_W) / 2, ADV_RESET_Y, ADV_RESET_W, MSP_CLOSE_H, 0x1c2f36, MSP_TEAL, "重置触摸", 2);
     if (msg) text_centre(&c, ADV_RESET_Y + MSP_CLOSE_H + 10, 2, 0xffffff, msg);
@@ -17813,7 +17813,7 @@ void render_touch_cross(uint16_t *fb, int stride, int i, int n, int tx, int ty) 
     char txt[32];
     rect_fill(&c, -PAGE_X, -PAGE_Y, TANK_W, TANK_H, MSP_INK);
     touch_cross(&c, tx, ty, MSP_TEAL);
-    snprintf(txt, sizeof txt, "点十字  %d/%d", i + 1, n);
+    snprintf(txt, sizeof txt, "TAP THE CROSS  %d OF %d", i + 1, n);
     text_centre(&c, ty - PAGE_Y < PAGE_H / 2 ? PAGE_H - 60 : 46, 2, 0xffffff, txt);
 }
 void render_touch_check(uint16_t *fb, int stride, int tx, int ty, float secs_left, float secs_total) {
@@ -17822,10 +17822,10 @@ void render_touch_check(uint16_t *fb, int stride, int tx, int ty, float secs_lef
     rect_fill(&c, -PAGE_X, -PAGE_Y, TANK_W, TANK_H, MSP_INK);
     touch_cross(&c, tx, ty, MSP_TEAL);
     int y = ty - PAGE_Y < PAGE_H / 2 ? PAGE_H - 96 : 30;
-    text_centre(&c, y, 2, 0xffffff, "点这个十字保存"); y += 22;
+    text_centre(&c, y, 2, 0xffffff, "TAP THIS CROSS TO KEEP"); y += 22;
     text_centre(&c, y, 2, 0xffffff, "新的触摸校准"); y += 28;
     int s = (int)ceilf(secs_left < 0 ? 0 : secs_left);
-    snprintf(txt, sizeof txt, "旧的将在 %d 秒后恢复", s);
+    snprintf(txt, sizeof txt, "THE OLD ONE COMES BACK IN %d", s);
     text_centre(&c, y, 2, MSP_QUIET, txt); y += 24;
     int bw = 240, bx = (PAGE_W - bw) / 2;                    /* the time left, a bar that shrinks */
     float f = secs_total > 0 ? secs_left / secs_total : 0; if (f < 0) f = 0;
@@ -17892,16 +17892,16 @@ void render_touch_turn(uint16_t *fb, int stride) {
     adv_tank_icon(&c, PAGE_W / 2 + gap, cy, true);
     int y = ADV_TURN_TXT_Y;
 #if TANK_WORN
-    text_centre(&c, y, 2, MSP_TEAL, "把表转过来"); y += 22;
-    text_centre(&c, y, 2, MSP_TEAL, "直到这行字看得顺。"); y += 22;
-    text_centre(&c, y, 2, MSP_TEAL, "然后点开始。");
-    text_centre(&c, SET_FOOT_Y - 34, 2, MSP_QUIET, "只朝一个方向用？");
+    text_centre(&c, y, 2, MSP_TEAL, "TURN THE WATCH AROUND"); y += 22;
+    text_centre(&c, y, 2, MSP_TEAL, "UNTIL THIS READS RIGHT."); y += 22;
+    text_centre(&c, y, 2, MSP_TEAL, "THEN TAP GO.");
+    text_centre(&c, SET_FOOT_Y - 34, 2, MSP_QUIET, "ONLY USE IT ONE WAY UP?");
     button(&c, SET_UPD_X, SET_FOOT_Y, SET_UPD_W, MSP_CLOSE_H, 0x1c2f36, MSP_TEAL, "跳过", 2);
     lit_button(&c, SET_CLOSE_X, SET_FOOT_Y, ADV_GO_W, MSP_CLOSE_H, "GO");
 #else
-    text_centre(&c, y, 2, MSP_TEAL, "现在把鱼缸倒过来。"); y += 22;
-    text_centre(&c, y, 2, MSP_TEAL, "十字又出现了。");
-    text_centre(&c, SET_FOOT_Y - 34, 2, MSP_QUIET, "只朝一个方向用？");
+    text_centre(&c, y, 2, MSP_TEAL, "NOW TURN THE TANK UPSIDE DOWN."); y += 22;
+    text_centre(&c, y, 2, MSP_TEAL, "THE CROSSES COME BACK.");
+    text_centre(&c, SET_FOOT_Y - 34, 2, MSP_QUIET, "ONLY USE IT ONE WAY UP?");
     button(&c, SET_CLOSE_X, SET_FOOT_Y, MSP_CLOSE_W, MSP_CLOSE_H, 0x1c2f36, MSP_TEAL, "跳过", 2);
 #endif
 }
@@ -17930,7 +17930,7 @@ void render_touch_done(uint16_t *fb, int stride) {
     }
     int y = top + 98;
     text_centre(&c, y, 3, 0xffffff, "完成"); y += 40;
-    text_centre(&c, y, 2, MSP_TEAL, "触摸校准已保存。");   /* (Strato, 11-09: the same words whatever was saved) */
+    text_centre(&c, y, 2, MSP_TEAL, "TOUCH CALIBRATION SAVED.");   /* (Strato, 11-09: the same words whatever was saved) */
     lit_button(&c, (PAGE_W - ADV_OK_W) / 2, ADV_OK_Y, ADV_OK_W, SET_SEG_H, "确定");
 }
 int render_touch_done_tap(float x, float y) {
@@ -18247,9 +18247,9 @@ static void sh_lock_btn(ctx_t *c, int x, int y, bool locked) {
 void render_touch_lock_hint(uint16_t *fb, int stride) {    /* a tap on a locked tank: what happened and the way back */
     ctx_t c = ctx_frame(fb, stride);
 #if PT_SWITCH_OFF                                           /* (the Tab5, 0.4.4: one tap of its side button restarts it, and a restart unlocks) */
-    const char *l1 = "触摸已锁定", *l2 = "点侧边按钮解锁";
+    const char *l1 = "TOUCH IS LOCKED", *l2 = "TAP THE SIDE BUTTON TO UNLOCK";
 #else
-    const char *l1 = "触摸已锁定", *l2 = "连按两下 BOOT 解锁";
+    const char *l1 = "TOUCH IS LOCKED", *l2 = "PRESS BOOT TWICE TO UNLOCK";
 #endif
     int tw = text_w(l1, 2) > text_w(l2, 1) ? text_w(l1, 2) : text_w(l2, 1);
     int w = 14 + 16 + 12 + tw + 14, h = 46, x = (TANK_W - w) / 2, y = TANK_H * 62 / 100;
@@ -18346,7 +18346,7 @@ void render_shelf(uint16_t *fb, int stride, const shelf_slot_t slot[8], int page
                                                               picks the tank it goes to, in the title's place and at the name
                                                               plates' size (two lines in the title's box, the padlock's height;
                                                               the longest name runs 6 px into the padlock's 14 px gap) */
-        char l[24]; snprintf(l, sizeof l, "%s 在等着", progression_bowl_name());
+        char l[24]; snprintf(l, sizeof l, "%s WAITS", progression_bowl_name());
         const int mx = tx + text_w("我的鱼缸", 3) / 2;
         draw_text(&c, mx - text_w(l, 2) / 2, SH_TITLE_Y - 5, 2, 0xffffff, l);
         draw_text(&c, mx - text_w("在旅行缸里", 2) / 2, SH_TITLE_Y + 11, 2, 0xffffff, "在旅行缸里");
@@ -18674,7 +18674,7 @@ void render_shelf_card(uint16_t *fb, int stride, const shelf_slot_t *s, const ch
     else if (age_days >= 0) { snprintf(t, sizeof t, "养了 %d 天", age_days); draw_text(&c, tx, ty, 2, MSP_TEAL, t); }
     int y = my + 16 + top + 14;                            /* TIME: DORMANT | PAUSED */
     if (glass) {                                           /* (in its place: what the shelf does with it) */
-        const char *l1 = "换另一缸进来", *l2 = "把这缸收起来";
+        const char *l1 = "SWAP IN ANOTHER TANK", *l2 = "TO PUT THIS ONE AWAY";
         draw_text(&c, mx + (SHC_W - text_w(l1, 2)) / 2, y + 4, 2, MSP_QUIET, l1);
         draw_text(&c, mx + (SHC_W - text_w(l2, 2)) / 2, y + 24, 2, MSP_QUIET, l2);
         y += SHC_SEG_H + SHC_NOTE;
@@ -18699,7 +18699,7 @@ void render_shelf_card(uint16_t *fb, int stride, const shelf_slot_t *s, const ch
         draw_text(&c, bx + (bw - text_w(lab, 2)) / 2, y + (SHC_SEG_H - 14) / 2, 2, on ? MSP_INK : MSP_QUIET, lab);
     }
     y += SHC_SEG_H + 9;
-    const char *note = paused ? "还和你离开时一样" : "还在，像睡着了一样";
+    const char *note = paused ? "WAITS AS YOU LEFT IT" : "LIVES ON, AS IF ASLEEP";
     draw_text(&c, mx + (SHC_W - text_w(note, 2)) / 2, y, 2, MSP_QUIET, note);
     y += SHC_NOTE - 9;
     int bw0 = 120, bw1 = 98, bw2 = 74, gap = (SHC_W - 32 - bw0 - bw1 - bw2) / 2, bx = mx + 16;
@@ -18754,15 +18754,15 @@ void render_shelf_remove(uint16_t *fb, int stride, const shelf_slot_t *s, int re
     const char *w3[3]; int m = 0;
     for (int k = 0; k < 3; k++) if (n && n[k] > 0) w3[m++] = KN[k][n[k] > 1];
     char t[40], t2[40] = "";
-    if (m == 0) snprintf(t, sizeof t, "+%d：它的零件", refund);
-    else if (m == 1) snprintf(t, sizeof t, "+%d：它的%s", refund, w3[0]);
-    else if (m == 2) { snprintf(t, sizeof t, "+%d：它的%s", refund, w3[0]); snprintf(t2, sizeof t2, "和 %s", w3[1]); }
-    else { snprintf(t, sizeof t, "+%d：它的%s，", refund, w3[0]); snprintf(t2, sizeof t2, "%s 和 %s", w3[1], w3[2]); }
-    if (g_sh_jelly) { snprintf(t, sizeof t, "+0"); snprintf(t2, sizeof t2, "随时可以再建一个"); }
+    if (m == 0) snprintf(t, sizeof t, "+%d FOR ITS PIECES", refund);
+    else if (m == 1) snprintf(t, sizeof t, "+%d FOR ITS %s", refund, w3[0]);
+    else if (m == 2) { snprintf(t, sizeof t, "+%d FOR ITS %s", refund, w3[0]); snprintf(t2, sizeof t2, "AND %s", w3[1]); }
+    else { snprintf(t, sizeof t, "+%d FOR ITS %s,", refund, w3[0]); snprintf(t2, sizeof t2, "%s AND %s", w3[1], w3[2]); }
+    if (g_sh_jelly) { snprintf(t, sizeof t, "+0"); snprintf(t2, sizeof t2, "MAKE A NEW ONE ANY TIME"); }
     else if (g_sh_xt) { snprintf(t, sizeof t, "+0"); snprintf(t2, sizeof t2, "免费再领一个"); }   /* (0.4.2: paid for once - nothing back, and the library has it again for nothing) */   /* J4: sold for nothing, and the library has it again */
     int y = my + 16 + top + 14 + (t2[0] ? 0 : 10);             /* (one refund line: the three centered in the four) */
-    char l1x[40]; snprintf(l1x, sizeof l1x, "这缸和它的 %s", g_sh_xt ? g_sh_xt : "");
-    const char *l1 = g_sh_jelly ? "这缸和它的水母" : g_sh_xt ? l1x : "这缸和它的鱼", *l2 = "会永远消失。";
+    char l1x[40]; snprintf(l1x, sizeof l1x, "THIS TANK AND ITS %s", g_sh_xt ? g_sh_xt : "");
+    const char *l1 = g_sh_jelly ? "THIS TANK AND ITS JELLIES" : g_sh_xt ? l1x : "THIS TANK AND ITS FISH", *l2 = "ARE GONE FOR GOOD.";
     draw_text(&c, mx + (SHC_W - text_w(l1, 2)) / 2, y, 2, 0xffffff, l1); y += 20;
     draw_text(&c, mx + (SHC_W - text_w(l2, 2)) / 2, y, 2, 0xffffff, l2); y += 20;
     int w = 16 + 6 + text_w(t, 2), x = mx + (SHC_W - w) / 2;
@@ -18810,7 +18810,7 @@ void render_loading(uint16_t *fb, int stride, const char *name, double clock, co
     }
     char nm[24]; snprintf(nm, sizeof nm, "%s", name ? name : ""); for (char *p = nm; *p; p++) if (*p == '\n') *p = ' ';
     draw_text(&c, (TANK_W - text_w(nm, 2)) / 2, cy + R + 26, 2, 0xffffff, nm);
-    if (!line) line = "正在注水";
+    if (!line) line = "FILLING THE TANK";
     draw_text(&c, (TANK_W - text_w(line, 2)) / 2, cy + R + 48, 2, MSP_TEAL, line);
 }
 
@@ -19014,10 +19014,10 @@ void render_jelly_pick(uint16_t *fb, int stride, const char *const names[3], con
         if (have) draw_text(&c, x0 + k * cw + (cw - text_w("已安装", 2)) / 2, y0 + SH_BOX_H + 28, 2, MSP_QUIET, "已安装");
     }
     int y = y0 + SH_BOX_H + 40 + JP_HAVE_H;
-    const char *l1 = "主题会一直跟着", *l2 = "这缸，不会变。";
+    const char *l1 = "THE THEME STAYS WITH", *l2 = "THIS TANK FOR GOOD.";
     draw_text(&c, (TANK_W - text_w(l1, 2)) / 2, y, 2, 0xffffff, l1); y += 20;
     draw_text(&c, (TANK_W - text_w(l2, 2)) / 2, y, 2, 0xffffff, l2); y += 28;
-    const char *e1 = "还在搭建，可能会", *e2 = "改动、甚至重来。";
+    const char *e1 = "STILL BEING BUILT. IT MAY", *e2 = "CHANGE, AND MAY START OVER.";
     int ew = text_w(e1, 2) > text_w(e2, 2) ? text_w(e1, 2) : text_w(e2, 2);
     sh_flask(&c, (TANK_W - ew) / 2 - 12, y + 1, MSP_QUIET);
     draw_text(&c, (TANK_W - text_w(e1, 2)) / 2, y, 2, MSP_QUIET, e1); y += 20;
@@ -19060,7 +19060,7 @@ void render_jelly_pick_loading(uint16_t *fb, int stride, unsigned themes, int pi
 /* ---- the locked jelly row's note (J6, Strato 2026-11-07: "politely let them know this is an experimental [tank]
  * available only to patreon members but will be available to everyone eventually"). Over THE LIBRARY, the card's
  * look; <= 24 characters a line at scale 2 (the card is SHC_W wide on every glass; the link is 24). ---- */
-static const char *const LNOTE[] = { "实验鱼缸，", "还在搭建。", "", "目前只开放给", "孵化场船员", "在 Patreon 上", "PATREON.COM/STRATOBUILDS", "", "以后会开放给", "所有人。", "", "谢谢你的", "支持！" };   /* (Strato's words, 11-07) */
+static const char *const LNOTE[] = { "AN EXPERIMENTAL TANK,", "STILL BEING BUILT.", "", "FOR NOW IT'S FOR", "HATCHERY CREW MEMBERS", "ON PATREON", "PATREON.COM/STRATOBUILDS", "", "IT COMES LATER TO", "EVERYONE.", "", "THANK YOU FOR YOUR", "SUPPORT!" };   /* (Strato's words, 11-07) */
 #define LNOTE_LINK 6                                   /* (the link: lit, Strato 11-07 "make sure to display the link") */
 #define LNOTE_N   ((int)(sizeof LNOTE / sizeof LNOTE[0]))
 #define LNOTE_LH  18
@@ -19093,9 +19093,9 @@ int render_library_note_tap(float x, float y) {
    thats a mystery to most people until the turn it on and then go back to their tank" - his words on it). Over MY TANKS as
    the padlock is turned ON (never as it is turned off); a tap anywhere closes it. */
 #if PT_SWITCH_OFF                                           /* (the Tab5, 0.4.4: one tap of its side button restarts it, and a restart unlocks - Strato's words 11-29) */
-static const char *const TLNOTE[] = { "触摸锁已开启", "在你的鱼缸上。", "", "点侧边按钮", "解锁。" };
+static const char *const TLNOTE[] = { "TOUCH LOCK IS NOW ACTIVE", "ON YOUR TANK.", "", "TAP THE SIDE BUTTON", "TO UNLOCK." };
 #else
-static const char *const TLNOTE[] = { "触摸锁已开启", "在你的鱼缸上。", "", "双击 BOOT", "回到这儿。" };
+static const char *const TLNOTE[] = { "TOUCH LOCK IS NOW ACTIVE", "ON YOUR TANK.", "", "DOUBLE TAP BOOT", "TO RETURN HERE." };
 #endif
 #define TLNOTE_N ((int)(sizeof TLNOTE / sizeof TLNOTE[0]))
 #define TLNOTE_H (16 + 20 + 12 + TLNOTE_N * LNOTE_LH + 10 + 8 + 14)
@@ -19110,7 +19110,7 @@ void render_shelf_lock_note(uint16_t *fb, int stride) {
     for (int k = 0; k < TLNOTE_N; k++, y += LNOTE_LH)
         if (TLNOTE[k][0]) draw_text(&c, mx + (SHC_W - text_w(TLNOTE[k], 2)) / 2, y, 2, k >= 3 ? MSP_TEAL : 0xffffff, TLNOTE[k]);
     y += 10;
-    draw_text(&c, mx + (SHC_W - text_w("点任意处关闭", 1)) / 2, y, 1, MSP_QUIET, "点任意处关闭");
+    draw_text(&c, mx + (SHC_W - text_w("TAP ANYWHERE TO CLOSE", 1)) / 2, y, 1, MSP_QUIET, "TAP ANYWHERE TO CLOSE");
 }
 
 /* the PAIR card: the two fish, the heart between them, and PAIR THEM - 50 / CANCEL; or, a pair already set (the tool
@@ -19221,7 +19221,7 @@ void render_breed_card(const tank_t *t, uint16_t *fb, int stride) {
     char line[48];
     if (!g_bp.set) {
         const fish_t *yf = ia >= 0 && t->fish[ia].stage < STAGE_ADULT ? &t->fish[ia] : ib >= 0 && t->fish[ib].stage < STAGE_ADULT ? &t->fish[ib] : NULL;
-        if (yf) snprintf(line, sizeof line, "等 %s 长大，他们的小鱼", yf->name); else snprintf(line, sizeof line, "他们的小鱼随后到");
+        if (yf) snprintf(line, sizeof line, "THEIR FRY ONCE %s GROWS UP", yf->name); else snprintf(line, sizeof line, "THEIR FRY COMES NEXT");
         bp_line(c, X, W, Y + 156, line, 0xffffff);
         snprintf(line, sizeof line, "%d", SD_PRICE_PAIR);
         int pw = text_w(line, 2) + 22;
@@ -19232,10 +19232,10 @@ void render_breed_card(const tank_t *t, uint16_t *fb, int stride) {
         button(c, X + W - 12 - BW, BY, BW, BH, 0x1c2f36, EDGE, "取消", 2);
     } else {
         int young, st = progression_breed_state(t, &young);
-        if (ia < 0 || ib < 0) snprintf(line, sizeof line, "等它们回家");
-        else if (st == BREED_WAITING && young >= 0) snprintf(line, sizeof line, "等 %s 长大", t->fish[young].name);
-        else if (st == BREED_FULL) snprintf(line, sizeof line, "鱼缸满了，小鱼要地方");
-        else snprintf(line, sizeof line, "下一条小鱼是他们的");
+        if (ia < 0 || ib < 0) snprintf(line, sizeof line, "WAITING FOR THEM TO COME HOME");
+        else if (st == BREED_WAITING && young >= 0) snprintf(line, sizeof line, "WAITING FOR %s TO GROW UP", t->fish[young].name);
+        else if (st == BREED_FULL) snprintf(line, sizeof line, "THE TANK IS FULL - A FRY NEEDS ROOM");
+        else snprintf(line, sizeof line, "THE NEXT FRY IS THEIRS");
         bp_line(c, X, W, Y + 172, line, 0xffffff);
         button(c, X + 12, BY, BW, BH, 0x1c2f36, EDGE, "取消配对", 2);
         button(c, X + W - 12 - BW, BY, BW, BH, 0x1c2f36, EDGE, "完成", 2);

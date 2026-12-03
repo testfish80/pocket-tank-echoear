@@ -258,8 +258,8 @@ int adv_quarter(int shown, int live) {
 void adv_tick(float dt) {
     if (s_pg == ADV_PG_NONE) return;
     s_t += dt;
-    if (s_pg == ADV_PG_CROSS && s_t > ADV_CROSS_IDLE_S) touch_page(s_two ? fail_msg() : "已停止，什么都没变");
-    if (s_pg == ADV_PG_CHECK && s_t > ADV_CHECK_S) touch_page(s_two ? fail_msg() : "旧触摸还在");
+    if (s_pg == ADV_PG_CROSS && s_t > ADV_CROSS_IDLE_S) touch_page(s_two ? fail_msg() : "STOPPED - NOTHING CHANGED");
+    if (s_pg == ADV_PG_CHECK && s_t > ADV_CHECK_S) touch_page(s_two ? fail_msg() : "KEPT THE OLD TOUCH");
     if (s_pg == ADV_PG_TURN && s_t > ADV_TURN_IDLE_S) done_page(false);
 }
 static int step_pick(int dir) {
@@ -304,7 +304,7 @@ int adv_touch(float x, float y, bool down, int q) {
         int h = render_touch_intro_tap(s_dx, s_dy, own);
         if (h == ADV_HIT_BACK) { s_msg = NULL; go(ADV_PG_MAIN); return ADV_ACT_TICK; }
         if (h == ADV_HIT_START) { { touch_cal_t none = TOUCH_CAL_NONE; set_live(&none); } s_i = 0; s_q0 = q; s_imu1 = s_imu; s_two = false; s_msg = NULL; go(ADV_PG_CROSS); return ADV_ACT_TICK; }
-        if (h == ADV_HIT_RESET && own) { s_saved = TOUCH_CAL_NONE; set_live(&s_saved); s_msg = "触摸恢复正常"; return ADV_ACT_FIT; }
+        if (h == ADV_HIT_RESET && own) { s_saved = TOUCH_CAL_NONE; set_live(&s_saved); s_msg = "TOUCH BACK TO NORMAL"; return ADV_ACT_FIT; }
         return ADV_ACT_NONE; }
     case ADV_PG_CROSS: {                                   /* any press counts: where it LANDED (the finger's aim, before its roll) */
         if (q != s_q0) {                                   /* the picture turned mid-sitting: start over (the turned one: ask again) */
@@ -317,7 +317,7 @@ int adv_touch(float x, float y, bool down, int q) {
         s_i++; s_t = 0;
         if (s_i < ADV_N_CROSS) return ADV_ACT_TICK;
         touch_fit_t f;
-        if (!touch_fit_solve_masked(s_tx, s_ty, s_px, s_py, s_drop, ADV_N_CROSS, s_q0, &f)) { touch_page(s_two ? fail_msg() : "没成功，再试一次"); return ADV_ACT_TICK; }
+        if (!touch_fit_solve_masked(s_tx, s_ty, s_px, s_py, s_drop, ADV_N_CROSS, s_q0, &f)) { touch_page(s_two ? fail_msg() : "DID NOT WORK - TRY AGAIN"); return ADV_ACT_TICK; }
         touch_cal_merge(&s_saved, &f, s_q0, &s_new);       /* kept with a sitting taken another way up (advanced.h) */
         if (s_two && (s_new.n != 2 || s_new.q[0] != s_q1 || memcmp(&s_new.s[0], &s_first, sizeof s_first)))
             { touch_page(fail_msg()); return ADV_ACT_TICK; }   /* the turned one would stand alone (two grips) or join another: the

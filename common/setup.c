@@ -169,15 +169,15 @@ static parent_t parent_of(const tank_t *t, const fish_t *f, int w) {
    MS_CROSSBRED) has two parent IDs and no slot here (passport_to_fish gives none); its parents are named, wherever they live */
 static bool from_shop(const fish_t *f) { return (f->ms_bits & MS_BOUGHT) != 0; }
 /* where a fish with no parents came from, in two words: the shop's fry, or one made in THE FISH LAB (0.4.3: its FROM says so) */
-static const char *shop_word(const tank_t *t, const fish_t *f) { return progression_from_lab(t, (int)(f - t->fish)) ? "实验室" : "商店"; }
+static const char *shop_word(const tank_t *t, const fish_t *f) { return progression_from_lab(t, (int)(f - t->fish)) ? "THE LAB" : "THE SHOP"; }
 static bool founder(const fish_t *f) { return !(f->ms_bits & MS_BOUGHT) && !f->parent_uid[0] && !f->parent_uid[1] && f->parent_a < 0 && f->parent_b < 0; }
 static bool born_next_door(const fish_t *f) { return (f->ms_bits & MS_CROSSBRED) && f->parent_a < 0 && f->parent_b < 0 && !from_shop(f); }
 void setup_born_lines(const tank_t *t, int fish, char *l1, size_t n1, const char **l2) {
     const fish_t *f = &t->fish[fish];
     bool shop = from_shop(f);                                         /* bought (0.3.5): no parents, in at the surface */
-    if (shop) snprintf(l1, n1, "来自%s，", shop_word(t, f));
-    else snprintf(l1, n1, "%s和%s生的", parent_of(t, f, 0).name, parent_of(t, f, 1).name);
-    *l2 = shop ? "从水面入缸。" : born_next_door(f) ? "隔壁来的。" : "水草里生的。";
+    if (shop) snprintf(l1, n1, "FROM %s,", shop_word(t, f));
+    else snprintf(l1, n1, "BORN TO %s AND %s", parent_of(t, f, 0).name, parent_of(t, f, 1).name);
+    *l2 = shop ? "IN AT THE SURFACE." : born_next_door(f) ? "NEXT DOOR." : "DOWN IN THE GRASS.";
 }
 const char *setup_from_name(const tank_t *t, int fish, int g) {
     const fish_t *f = &t->fish[fish];
@@ -189,13 +189,13 @@ const char *setup_from_name(const tank_t *t, int fish, int g) {
    false = none */
 static bool mutation_words(const fish_t *f, char *out, size_t n) {
     if (!f->mutated || f->mutated > GENE_N) return false;
-    static const char *const PAT[PATTERN_N] = { "BARS", "面具", "眼带", "无花纹" };
+    static const char *const PAT[PATTERN_N] = { "BARS", "A MASK", "AN EYE BAND", "NO MARKINGS" };
     switch (f->mutated - 1) {
-    case GENE_SHAPE:   snprintf(out, n, "新变化：%s体型", SHAPE_NAMES[f->shape]); break;
-    case GENE_FINS:    snprintf(out, n, "新变化：%s鳍", FINS_NAMES[f->fins]); break;
-    case GENE_PATTERN: snprintf(out, n, "新变化：%s", PAT[f->pattern < PATTERN_N ? f->pattern : 0]); break;
-    case GENE_BODY:    snprintf(out, n, "新变化：体色"); break;
-    default:           snprintf(out, n, "新变化：花纹"); break;
+    case GENE_SHAPE:   snprintf(out, n, "SOMETHING NEW: A %s BODY", SHAPE_NAMES[f->shape]); break;
+    case GENE_FINS:    snprintf(out, n, "SOMETHING NEW: %s FINS", FINS_NAMES[f->fins]); break;
+    case GENE_PATTERN: snprintf(out, n, "SOMETHING NEW: %s", PAT[f->pattern < PATTERN_N ? f->pattern : 0]); break;
+    case GENE_BODY:    snprintf(out, n, "SOMETHING NEW: ITS BODY COLOR"); break;
+    default:           snprintf(out, n, "SOMETHING NEW: ITS MARKINGS"); break;
     }
     return true;
 }
@@ -407,16 +407,16 @@ static void kbd_key(char *nm, int k) {
 
 const char *setup_hit_name(int id) {
     static char buf[12];
-    if (id == SETUP_HIT_NEXT) return "下一步";
-    if (id == SETUP_HIT_BACK) return "返回";
-    if (id == SETUP_HIT_SELL) return "卖掉";
+    if (id == SETUP_HIT_NEXT) return "NEXT";
+    if (id == SETUP_HIT_BACK) return "BACK";
+    if (id == SETUP_HIT_SELL) return "SELL";
     if (id == SETUP_HIT_ROLL) return "ROLL";
-    if (id == SETUP_HIT_SWAP) return "换缸";
+    if (id == SETUP_HIT_SWAP) return "SWAP";
     if (id >= SETUP_HIT_ACC0 && id < SETUP_HIT_ACC0 + LOOK_N) { snprintf(buf, sizeof buf, "markings %d", id - SETUP_HIT_ACC0); return buf; }
     if (id >= SETUP_HIT_SHAPE0 && id < SETUP_HIT_SHAPE0 + SHAPE_N) return SHAPE_NAMES[id - SETUP_HIT_SHAPE0];
     if (id >= SETUP_HIT_FINS0 && id < SETUP_HIT_FINS0 + FINS_N) return FINS_NAMES[id - SETUP_HIT_FINS0];
     if (id >= SETUP_HIT_PAT0 && id < SETUP_HIT_PAT0 + PATTERN_N) return PATTERN_NAMES[id - SETUP_HIT_PAT0];
-    if (id == SETUP_HIT_SHELVE) return "收起";
+    if (id == SETUP_HIT_SHELVE) return "SHELVE";
     if (id == SETUP_HIT_LOCK) return "LOCK";
     if (id == SETUP_HIT_BCK) return "SEND BACK";
     if (id == SETUP_HIT_FWD) return "BRING FORWARD";
@@ -644,7 +644,7 @@ static void lab_words(const fish_t *f, char *body, size_t nb, char *fins, size_t
     const char *l = len > 18.6f ? "LONG" : len < 15.4f ? "SHORT" : NULL, *d = dep > 11.6f ? "TALL" : dep < 8.4f ? "LOW" : NULL;
     if (!tank_body_set(f) || (!l && !d)) snprintf(body, nb, "%s", SHAPE_NAMES[f->shape < SHAPE_N ? f->shape : 0]);
     else snprintf(body, nb, "%s%s%s", l ? l : "", l && d ? ", " : "", d ? d : "");
-    snprintf(fins, nf, "%s%s", FINS_NAMES[f->fins < FINS_N ? f->fins : 0], !tank_finl_set(f) ? "" : fl[0] > 1.15f ? "，长" : fl[0] < 0.85f ? "，短" : "");
+    snprintf(fins, nf, "%s%s", FINS_NAMES[f->fins < FINS_N ? f->fins : 0], !tank_finl_set(f) ? "" : fl[0] > 1.15f ? ", LONG" : fl[0] < 0.85f ? ", SHORT" : "");
 }
 /* the fry a page is about, at page (x, y) under its ring: in the tank on stage, or - the lab's - drawn there */
 static void now_fry(const tank_t *t, uint16_t *fb, int stride, const fish_t *f, int x, int y, float r, double clock);
@@ -1595,16 +1595,16 @@ static const char *name_title(char *buf, size_t n) {
 #define ABOUT_INCHES 2.0f                               /* a fish's size (~1.0 grown) in inches: a fry ~1, an elder ~3 */
 static void about_age(const tank_t *t, int fish, char *out, size_t n) {
     double h = progression_lived_s(t, fish) / 3600.0;
-    if (h < 1) snprintf(out, n, "不到一小时");
-    else if (h < 24) snprintf(out, n, "%d小时", (int)h);
-    else snprintf(out, n, "%d天", (int)(h / 24));
+    if (h < 1) snprintf(out, n, "UNDER AN HOUR");
+    else if (h < 24) snprintf(out, n, "%d HOUR%s", (int)h, (int)h == 1 ? "" : "S");
+    else snprintf(out, n, "%d DAY%s", (int)(h / 24), (int)(h / 24) == 1 ? "" : "S");
 }
 static void about_from(const tank_t *t, const fish_t *f, char *out, size_t n) {
     char w[PASSPORT_WATERS_MAX + 1];
     uint32_t from = progression_fish_from(t, f);
     if (from_shop(f)) snprintf(out, n, "%s", shop_word(t, f));
     else if (from && from != t->uid) { passport_home_waters(from, w, sizeof w); snprintf(out, n, "%s", w); }   /* a gift: the tank it came from */
-    else if (born_next_door(f)) snprintf(out, n, "隔壁");
+    else if (born_next_door(f)) snprintf(out, n, "NEXT DOOR");
     else {                                              /* this tank: the name its keeper gave it, else its HOME WATERS */
         char nm[PASSPORT_TANK_NAME + 1]; shelf_keeper_name(nm);
         if (nm[0]) snprintf(out, n, "%s", nm); else { passport_home_waters(t->uid, w, sizeof w); snprintf(out, n, "%s", w); }
@@ -1622,7 +1622,7 @@ static void sdg_coin_line(uint16_t *fb, int stride, int cy, const char *pre, int
     if (post) render_text(fb, stride, x, cy - 7, 2, C_CAPT, post);
 }
 static void sdg_to_line(uint16_t *fb, int stride, int cy) {   /* TO <badge> NEXT DOOR: the shape, never the color alone */
-    const char *a = "到", *b = "隔壁鱼缸";
+    const char *a = "TO THE", *b = "TANK NEXT DOOR";
     int w = render_text_w(a, 2) + 8 + 18 + 8 + render_text_w(b, 2), x = (PAGE_W - w) / 2;
     render_text(fb, stride, x, cy - 7, 2, C_CAPT, a); x += render_text_w(a, 2) + 8;
     render_link_badge(fb, stride, x + 9 + PAGE_X, cy + PAGE_Y, 9, s_sdg_badge); x += 18 + 8;
@@ -1633,24 +1633,24 @@ static void render_sdgift(const tank_t *t, uint16_t *fb, int stride, double cloc
     const int n = sdg_amount(), bal = t->sd_balance;
     if (s_sdg == 2) {
         panel(fb, stride);
-        text_c(fb, stride, CX, SETUP_Y + 16, 2, C_CAPT, "送沙币？");
+        text_c(fb, stride, CX, SETUP_Y + 16, 2, C_CAPT, "SEND SAND DOLLARS?");
         char num[8]; snprintf(num, sizeof num, "%d", n);
         int w = 64 + 12 + render_text_w(num, 6), x = CX - w / 2, y = SETUP_Y + 52;
         render_sd_coin(fb, stride, x + 16 + PAGE_X, y + 5 + PAGE_Y, 0);
         render_sd_coin(fb, stride, x + PAGE_X, y + 9 + PAGE_Y, 0);   /* (two coins, a little pile) */
         render_text(fb, stride, x + 64 + 12, y, 6, C_TEXT, num);
         sdg_to_line(fb, stride, SETUP_Y + 132);
-        char left[40]; snprintf(left, sizeof left, "你还剩%d", bal - n);
+        char left[40]; snprintf(left, sizeof left, "YOU WILL HAVE %d LEFT", bal - n);
         text_c(fb, stride, CX, SETUP_Y + 162, 2, C_CAPT, left);
-        text_c(fb, stride, CX, SETUP_Y + 196, 2, C_TEXT, "对方收下");
-        text_c(fb, stride, CX, SETUP_Y + 218, 2, C_TEXT, "永远");
+        text_c(fb, stride, CX, SETUP_Y + 196, 2, C_TEXT, "THEY KEEP THEM");
+        text_c(fb, stride, CX, SETUP_Y + 218, 2, C_TEXT, "FOR GOOD");
         render_button(fb, stride, SETUP_BACK_X, SETUP_BTN_Y, SETUP_BTN_W, SETUP_BTN_H, C_KEY, C_DIM, "返回", 2);
         render_button(fb, stride, SETUP_NEXT_X, SETUP_BTN_Y, SETUP_BTN_W, SETUP_BTN_H, C_GO, C_GO_E, "SEND", 2);
         return;
     }
     render_rect_blend(fb, stride, SU_LEFT, SETUP_SLOT_Y - SETUP_ARROW_GAP - 2, SU_FULL_W, SETUP_SLOT_H + 2 * SETUP_ARROW_GAP + 36, C_PANEL, 150);
     {   /* the title names the door: SEND SAND DOLLARS TO <badge> - the shape, as on the tab (never the color alone) */
-        const char *tt = "送沙币给";
+        const char *tt = "SEND SAND DOLLARS TO";
         int w = render_text_w(tt, 2) + 8 + 16, x = CX - w / 2;
         render_text(fb, stride, x, SETUP_Y + 7, 2, C_CAPT, tt);
         render_link_badge(fb, stride, x + render_text_w(tt, 2) + 8 + 8 + PAGE_X, SETUP_Y + 14 + PAGE_Y, 8, s_sdg_badge);
@@ -1678,8 +1678,8 @@ static void render_sdgift(const tank_t *t, uint16_t *fb, int stride, double cloc
         }
     }
     char why[40];
-    if (n > bal) snprintf(why, sizeof why, "你只有%d", bal < 0 ? 0 : bal);
-    else snprintf(why, sizeof why, "上下滑动改数字");
+    if (n > bal) snprintf(why, sizeof why, "YOU HAVE ONLY %d", bal < 0 ? 0 : bal);
+    else snprintf(why, sizeof why, "SWIPE A NUMBER UP OR DOWN");
     text_c(fb, stride, CX, SETUP_SLOT_Y + SETUP_SLOT_H + 96, 2, n > bal ? C_TEXT : C_CAPT, why);
     (void)clock;
 }
@@ -1970,11 +1970,11 @@ static void render_setup_in(const tank_t *t, uint16_t *fb, int stride, double cl
         panel(fb, stride);
         text_c(fb, stride, CX, SETUP_Y + 36, 3, C_TEXT, "欢迎");   /* (2026-12-02, zh verification: was "WELCOME") */
         static const char *const ls[] = {
-            "两条小鱼搬来了。",
-            "它们吃食玩耍、休息，",
-            "在你眼前慢慢长大。",
-            "每条都有自己的性子。",
-            "先认识一下它们。",
+            "TWO FRY HAVE MOVED IN.",
+            "THEY EAT, PLAY, REST AND",
+            "GROW UP WHILE YOU WATCH.",
+            "EACH ONE THINKS FOR ITSELF.",
+            "FIRST, LET'S MEET THEM.",
         };
         lines_c(fb, stride, SETUP_Y + 96, 24, C_CAPT, ls, 5);
         render_button(fb, stride, SETUP_MID_X, SETUP_BTN_Y, SETUP_BTN_W, SETUP_BTN_H, C_INNER, C_EDGE, "下一步", 2);
@@ -1986,7 +1986,7 @@ static void render_setup_in(const tank_t *t, uint16_t *fb, int stride, double cl
         int bx = (int)t->bubble_x - PAGE_X;
         render_rect_blend(fb, stride, bx - 22, SETUP_TOP_BTN_Y + SETUP_BTN_H + 10, 44, FLOOR - (SETUP_TOP_BTN_Y + SETUP_BTN_H + 10), C_EDGE, 46);
         chevron(fb, stride, bx, FLOOR - 34, true, C_EDGE);
-        text_c(fb, stride, CX, 296, 2, C_CAPT, "左右拖动");
+        text_c(fb, stride, CX, 296, 2, C_CAPT, "DRAG THEM LEFT OR RIGHT");
         dots(fb, stride, PAGE_H - 14);
     } else if (s_page == SETUP_PG_PLACE) {
         /* the live tank with a stripe over the piece's footprint: drag it
@@ -1997,7 +1997,7 @@ static void render_setup_in(const tank_t *t, uint16_t *fb, int stride, double cl
         render_button(fb, stride, SETUP_TOP_DONE_X, SETUP_TOP_BTN_Y, SETUP_PL_BTN_W, SETUP_BTN_H, C_GO, C_GO_E, "完成", 2);
         /* SELL, top left (2026-09-24): a tap arms it and names the refund, a
            second tap sells the piece back to the shop and closes the page */
-        if (s_sell_armed) { char ok[16]; snprintf(ok, sizeof ok, "+%d，卖吗？", progression_sell_value_of(t, s_item));
+        if (s_sell_armed) { char ok[16]; snprintf(ok, sizeof ok, "+%d OK?", progression_sell_value_of(t, s_item));
                             render_button(fb, stride, SETUP_TOP_BACK_X, SETUP_TOP_BTN_Y, SETUP_PL_BTN_W, SETUP_BTN_H, C_GO, C_GO_E, ok, 2); }
         else render_button(fb, stride, SETUP_TOP_BACK_X, SETUP_TOP_BTN_Y, SETUP_PL_BTN_W, SETUP_BTN_H, C_INNER, C_DIM, "卖掉", 2);
         /* SHELVE beside it (0.3.9): put the piece away for later, kept as it is */
@@ -2024,18 +2024,18 @@ static void render_setup_in(const tank_t *t, uint16_t *fb, int stride, double cl
         if (s_item == 3) rel_avail = (SETUP_COL_N - 1) * SETUP_COL_PX + SETUP_COL_W - render_text_w("COLOR", 2) - 14;
         if (s_item == 4) rel_avail = (SETUP_LOOK_N - 1) * SETUP_LOOK_PX + SETUP_LOOK_W - render_text_w("LOOK", 2) - 14;
         for (int pass = 0; pass < 2; pass++) {
-            const char *the = pass ? "" : "";
-            if (above >= 0) snprintf(rel, sizeof rel, "在%s%s后面", the, SD_ITEMS[above].name);
-            else if (below >= 0) snprintf(rel, sizeof rel, "在%s%s前面", the, SD_ITEMS[below].name);
+            const char *the = pass ? "" : "THE ";
+            if (above >= 0) snprintf(rel, sizeof rel, "BEHIND %s%s", the, SD_ITEMS[above].name);
+            else if (below >= 0) snprintf(rel, sizeof rel, "IN FRONT OF %s%s", the, SD_ITEMS[below].name);
             if (render_text_w(rel, 2) <= rel_avail) break;
         }
         /* the DEPTH bar: one outlined box, three joined segments, the chosen
            one lit; a picture tile on each and the word under it */
         static const char *const zl[DECOR_Z_N] = { "BEHIND", "AMONG", "IN FRONT" };
-        static const char *const hint[DECOR_Z_N] = { "在水草前面", "", "在水草前面" };   /* (the sword plant:
+        static const char *const hint[DECOR_Z_N] = { "IN FRONT OF THE SEAGRASS", "", "IN FRONT OF THE SEAGRASS" };   /* (the sword plant:
                                                                    one depth since 0.4, over the seagrass - the fish choose their own) */
-        static const char *const castle_hint[DECOR_Z_N] = { "水草长在它前面", "", "它立在水草前面" };
-        static const char *const coral_hint[DECOR_Z_N] = { "在水草和鱼后面", "", "在最前面" };
+        static const char *const castle_hint[DECOR_Z_N] = { "THE PLANTS GROW IN FRONT OF IT", "", "IT STANDS IN FRONT OF THE PLANTS" };
+        static const char *const coral_hint[DECOR_Z_N] = { "BEHIND THE GRASS AND THE FISH", "", "IN FRONT OF EVERYTHING" };
         int z = tank_decor_z(t, s_item), zi = tank_decor_z_index(s_item, z);
         int n = tank_decor_z_count(s_item), bw = n * SETUP_DEPTH_SEG_W, bx = (PAGE_W - bw) / 2;   /* the item's own depths */
         if (n > 1) {                                                       /* (the plant has one depth: no bar, 0.4) */
@@ -2070,7 +2070,7 @@ static void render_setup_in(const tank_t *t, uint16_t *fb, int stride, double cl
             render_rect_edge(fb, stride, SETUP_ORDSQ_X, SETUP_DEPTH_Y, 2 * SETUP_DEPTH_SEG_W, SETUP_DEPTH_H, C_EDGE);
             const int ref = order_ref(t);
             if (ref >= 0) {
-                char cap[40]; snprintf(cap, sizeof cap, "%s", SD_ITEMS[ref].name);
+                char cap[40]; snprintf(cap, sizeof cap, "THE %s", SD_ITEMS[ref].name);
                 text_c(fb, stride, CX, SETUP_ORDSQ2_Y - 18, 2, C_CAPT, cap);
                 order_bar(t, fb, stride, SETUP_ORDSQ_X, SETUP_ORDSQ2_Y, SETUP_DEPTH_SEG_W, SETUP_DEPTH_H, SETUP_DEPTH_TILE_H, s_item, ref);
             }
@@ -2119,7 +2119,7 @@ static void render_setup_in(const tank_t *t, uint16_t *fb, int stride, double cl
         int sy = (int)top - 8; if (sy < place_y()) sy = place_y();
         render_rect_blend(fb, stride, (int)x0, sy, (int)(x1 - x0), FLOOR - sy + 4, C_EDGE, 46);
         chevron(fb, stride, (int)((x0 + x1) * 0.5f), FLOOR - 34, true, C_EDGE);
-        text_c(fb, stride, CX, 296, 2, C_CAPT, "左右拖动它");
+        text_c(fb, stride, CX, 296, 2, C_CAPT, "DRAG IT LEFT OR RIGHT");
     } else if (page_is_name() && s_kbd) {
         /* the two rejected designs, drawn as they were: a panel over the tank,
            the name as underlined slots (the next free one blinks; an untouched
@@ -2200,7 +2200,7 @@ static void render_setup_in(const tank_t *t, uint16_t *fb, int stride, double cl
                 chevron(fb, stride, x + SETUP_SLOT_W / 2, SETUP_SLOT_Y + SETUP_SLOT_H + SETUP_ARROW_GAP + 4, false, C_EDGE);
             }
         }
-        text_c(fb, stride, CX, LAB_BENCH_Y + (LAB_BENCH_H - 14) / 2, 2, C_CAPT, "上下滑动换字母");   /* (the lab: centred in the bench's top) */
+        text_c(fb, stride, CX, LAB_BENCH_Y + (LAB_BENCH_H - 14) / 2, 2, C_CAPT, "SWIPE A LETTER UP OR DOWN");   /* (the lab: centred in the bench's top) */
         dots(fb, stride, PAGE_H - 14);
     } else if (s_lab && s_page == SETUP_PG_LAB_TUBE) {
         /* THE TUBE: the fry in its tube at the left, what it will grow into and its recipe at the right, one button */
@@ -2211,7 +2211,7 @@ static void render_setup_in(const tank_t *t, uint16_t *fb, int stride, double cl
         render_text(fb, stride, LAB_L + (PAGE_BOWL ? 24 : 0), PAGE_BOWL ? 18 : 14, 2, C_CAPT, "鱼实验室");   /* (the bowl: in from the circle's edge) */
         render_button(fb, stride, LAB_L, SETUP_LAB_BACK_Y, SETUP_LAB_BACK_W, SETUP_BTN_H, C_KEY, C_DIM, "返回", 2);
         if (!setup_lab_black()) tube_moving(t, fb, stride, clock);
-        render_text(fb, stride, LAB_COL2_X, LAB_TUBE_Y - 30, 2, C_CAPT, "它会长成");
+        render_text(fb, stride, LAB_COL2_X, LAB_TUBE_Y - 30, 2, C_CAPT, "IT WILL GROW INTO");
         char wb[24], wf[24]; lab_words(f, wb, sizeof wb, wf, sizeof wf);
         const char *const row[4][2] = { { "BODY", wb }, { "FINS", wf }, { "PATTERN", PATTERN_NAMES[f->pattern < PATTERN_N ? f->pattern : 0] }, { "HIDDEN", "惊喜" } };
         for (int i = 0; i < 4; i++) {
@@ -2242,7 +2242,7 @@ static void render_setup_in(const tank_t *t, uint16_t *fb, int stride, double cl
         /* the band under the hint and the tiles only: the fry at the left swims in clear water, as on the other pages */
         if (!setup_lab_black()) render_rect_blend(fb, stride, -PAGE_X, SETUP_ST_HINT_Y - 6, TANK_W, SETUP_ST_TILE_Y + SETUP_ST_TILE_H + 8 - (SETUP_ST_HINT_Y - 6), C_PANEL, 150);
         if (!setup_lab_black()) st_moving(t, fb, stride, clock);          /* (the lab's black page: its boxes draw these - setup_lab_bands_draw) */
-        text_c(fb, stride, CX, SETUP_ST_HINT_Y, 2, C_CAPT, body ? "拖动拉伸，或选一个：" : "拖动鱼鳍，或选一套：");
+        text_c(fb, stride, CX, SETUP_ST_HINT_Y, 2, C_CAPT, body ? "DRAG TO STRETCH. OR PICK ONE:" : "DRAG A FIN. OR PICK A SET:");
         if (!setup_lab_black()) st_tiles(t, fb, stride, clock);         /* (the lab's held page: a moving box of their own) */
         dots(fb, stride, PAGE_H - 14);
     } else if (page_is_look()) {
@@ -2264,7 +2264,7 @@ static void render_setup_in(const tank_t *t, uint16_t *fb, int stride, double cl
             int cur = tank_gene(f, r[k].gene);
             char lab[32];
             if (r[k].gene == GENE_PATTERN) snprintf(lab, sizeof lab, "%s  %s", r[k].label, PATTERN_NAMES[cur]);   /* its tiles carry no names */
-            else if (r[k].gene == GENE_ACCENT && s_same_note > 0) snprintf(lab, sizeof lab, "%s  与身体同色", r[k].label);
+            else if (r[k].gene == GENE_ACCENT && s_same_note > 0) snprintf(lab, sizeof lab, "%s  SAME AS ITS BODY", r[k].label);
             else snprintf(lab, sizeof lab, "%s", r[k].label);
             bool unused = r[k].gene == GENE_ACCENT && f->pattern == PATTERN_SOLID;   /* a solid fish wears no markings */
             render_text(fb, stride, r[k].x + 2, r[k].y - SETUP_LABEL_DY, 2, unused ? dim(C_CAPT, 45) : C_CAPT, lab);
@@ -2314,12 +2314,12 @@ static void render_setup_in(const tank_t *t, uint16_t *fb, int stride, double cl
         fish_ring(fb, stride, f, r, f->color);
         fish_ring(fb, stride, f, r + 8, mut ? C_NEW : C_EDGE);     /* a mutation: a gold outer ring */
         render_rect_blend(fb, stride, SU_LEFT, 92, SU_FULL_W, mut ? 138 : 116, C_PANEL, 150);
-        text_c(fb, stride, CX, 104, 3, C_TEXT, "一条新小鱼！");
+        text_c(fb, stride, CX, 104, 3, C_TEXT, "A NEW FRY!");
         char l1[FISH_NAME_MAX * 2 + 24]; const char *l2;
         setup_born_lines(t, page_fish(), l1, sizeof l1, &l2);
         text_c(fb, stride, CX, 140, 2, C_CAPT, l1);
         text_c(fb, stride, CX, 162, 2, C_CAPT, l2);
-        text_c(fb, stride, CX, 184, 2, C_CAPT, "去打个招呼。");
+        text_c(fb, stride, CX, 184, 2, C_CAPT, "GO AND SAY HELLO.");
         if (mut) text_c(fb, stride, CX, 206, 2, C_NEW, news);      /* 0.4: neither parent shows it */
         render_button(fb, stride, SETUP_MID_X, SETUP_BTN_Y, SETUP_BTN_W, SETUP_BTN_H, C_GO, C_GO_E, "见见它", 2);
         dots(fb, stride, PAGE_H - 14);
@@ -2389,7 +2389,7 @@ static void render_setup_in(const tank_t *t, uint16_t *fb, int stride, double cl
             }
         }
         render_text(fb, stride, SETUP_FAM_LABEL_X, y, 2, C_CAPT, "PARENTS");
-        if (shop) render_text(fb, stride, vx, y, 2, C_CAPT, "这里没有");
+        if (shop) render_text(fb, stride, vx, y, 2, C_CAPT, "NONE HERE");
         else if (s_about && founder(f)) render_text(fb, stride, vx, y, 2, C_CAPT, "初始鱼");
         else {
             int x = vx;                                              /* each name after its mark's head (a parent not known: no mark, no key) */
@@ -2423,7 +2423,7 @@ static void render_setup_in(const tank_t *t, uint16_t *fb, int stride, double cl
             if (r == 0) { about_age(t, fi, v, sizeof v); render_text(fb, stride, vx, y, 2, C_TEXT, v); }
             else if (r == 1) { about_from(t, f, v, sizeof v); render_text(fb, stride, vx, y, 2, C_TEXT, v); }
             else if (r == 2) {
-                if (from_shop(f)) render_text(fb, stride, vx, y, 2, C_TEXT, "这里没有");
+                if (from_shop(f)) render_text(fb, stride, vx, y, 2, C_TEXT, "NONE HERE");
                 else if (founder(f)) render_text(fb, stride, vx, y, 2, C_TEXT, "初始鱼");
                 else {
                     parent_t pa = parent_of(t, f, 0), pb = parent_of(t, f, 1);
@@ -2432,11 +2432,11 @@ static void render_setup_in(const tank_t *t, uint16_t *fb, int stride, double cl
                 }
             }
             else if (r == 3) {
-                if (f->eaten_player > 0) snprintf(v, sizeof v, "%d，其中%d来自你", f->eaten, f->eaten_player);
+                if (f->eaten_player > 0) snprintf(v, sizeof v, "%d, %d FROM YOU", f->eaten, f->eaten_player);
                 else snprintf(v, sizeof v, "%d", f->eaten);
                 render_text(fb, stride, vx, y, 2, C_TEXT, v);
             }
-            else if (r == 4) { snprintf(v, sizeof v, "%.1f英寸", f->size * ABOUT_INCHES); render_text(fb, stride, vx, y, 2, C_TEXT, v); }
+            else if (r == 4) { snprintf(v, sizeof v, "%.1f INCHES", f->size * ABOUT_INCHES); render_text(fb, stride, vx, y, 2, C_TEXT, v); }
             else render_hearts(fb, stride, vx, y - 3, (int)(f->trust / 2 + 0.0001f), 2);
         }
         nav(fb, stride, false, "下一步", false);
@@ -2445,13 +2445,13 @@ static void render_setup_in(const tank_t *t, uint16_t *fb, int stride, double cl
         panel(fb, stride);
         text_c(fb, stride, CX, SETUP_Y + 22, 3, C_TEXT, "照顾它们");
         static const char *const ls[] = {
-            "点水面喂食",
-            "按住，鱼儿会游来",
-            "点鱼查看它",
-            "卡片里有工具",
-            "海绵擦，剪刀修",
-            "点两下开关灯",
-            "它们选，你照顾。",
+            "TAP THE SURFACE TO FEED",
+            "HOLD A FINGER AND THEY VISIT",
+            "TAP A FISH TO CHECK ON IT",
+            "ITS CARD HOLDS THE TOOLS",
+            "SPONGE WIPES, SCISSORS TRIM",
+            "TWO TAPS FLIP THE LIGHT",
+            "THEY CHOOSE. YOU CARE.",
         };
         lines_c(fb, stride, SETUP_Y + 66, 24, C_CAPT, ls, 7);
         nav(fb, stride, false, "BEGIN", true);
@@ -2474,7 +2474,7 @@ void setup_big_story(const tank_t *t, int fi, uint16_t *fb, int stride, int x, i
         if (r == 0) { about_age(t, fi, v, sizeof v); render_text(fb, stride, vx, py, 2, C_TEXT, v); }
         else if (r == 1) { about_from(t, f, v, sizeof v); render_text(fb, stride, vx, py, 2, C_TEXT, v); }
         else if (r == 2) {
-            if (from_shop(f)) render_text(fb, stride, vx, py, 2, C_TEXT, "这里没有");
+            if (from_shop(f)) render_text(fb, stride, vx, py, 2, C_TEXT, "NONE HERE");
             else if (founder(f)) render_text(fb, stride, vx, py, 2, C_TEXT, "初始鱼");
             else {
                 parent_t pa = parent_of(t, f, 0), pb = parent_of(t, f, 1);
@@ -2483,11 +2483,11 @@ void setup_big_story(const tank_t *t, int fi, uint16_t *fb, int stride, int x, i
             }
         }
         else if (r == 3) {
-            if (f->eaten_player > 0) snprintf(v, sizeof v, "%d，其中%d来自你", f->eaten, f->eaten_player);
+            if (f->eaten_player > 0) snprintf(v, sizeof v, "%d, %d FROM YOU", f->eaten, f->eaten_player);
             else snprintf(v, sizeof v, "%d", f->eaten);
             render_text(fb, stride, vx, py, 2, C_TEXT, v);
         }
-        else if (r == 4) { snprintf(v, sizeof v, "%.1f英寸", f->size * ABOUT_INCHES); render_text(fb, stride, vx, py, 2, C_TEXT, v); }
+        else if (r == 4) { snprintf(v, sizeof v, "%.1f INCHES", f->size * ABOUT_INCHES); render_text(fb, stride, vx, py, 2, C_TEXT, v); }
         else render_hearts(fb, stride, vx, py - 3, (int)(f->trust / 2 + 0.0001f), 2);
     }
 }
@@ -2510,20 +2510,20 @@ void setup_big_traits(const tank_t *t, int fi, uint16_t *fb, int stride, int x, 
         } else render_text(fb, stride, vx, py, 2, C_TEXT, g == GENE_SHAPE ? SHAPE_NAMES[f->shape] : g == GENE_FINS ? FINS_NAMES[f->fins] : PATTERN_NAMES[f->pattern]);
         if (first) continue;
         if (f->mutated == g + 1) { render_text(fb, stride, fx, py, 2, C_NEW, "新！"); continue; }
-        if (from_shop(f)) { render_text(fb, stride, fx, py, 2, C_CAPT, "商店"); continue; }
+        if (from_shop(f)) { render_text(fb, stride, fx, py, 2, C_CAPT, "THE SHOP"); continue; }
         parent_t p = parent_of(t, f, (f->from_b >> g & 1) ? 1 : 0);
         bool sec = f->from_carried >> g & 1;
         hidden |= sec;
         text_named(fb, stride, fx, py, "", p.name, p.known ? p.color : C_DIM, sec ? " *" : NULL);
     }
     if (hidden) render_text(fb, stride, fx, y + (GENE_N + 1) * dy - PAGE_Y, 2, dim(C_CAPT, 70), "* 隐藏");
-    else if (first) render_text(fb, stride, fx, y + dy - PAGE_Y, 2, dim(C_CAPT, 70), "初始鱼：");
-    if (first && !hidden) render_text(fb, stride, fx, y + 2 * dy - PAGE_Y, 2, dim(C_CAPT, 70), "它自己的");
+    else if (first) render_text(fb, stride, fx, y + dy - PAGE_Y, 2, dim(C_CAPT, 70), "A STARTER FISH:");
+    if (first && !hidden) render_text(fb, stride, fx, y + 2 * dy - PAGE_Y, 2, dim(C_CAPT, 70), "ITS OWN");
     /* its nature */
     parent_t PA = parent_of(t, f, 0), PB = parent_of(t, f, 1);
     const parent_t *pa = PA.known ? &PA : NULL, *pb = PB.known ? &PB : NULL;
     bool shop = from_shop(f);
-    const char *na = shop ? "商店" : PA.name, *nb = shop ? "商店" : PB.name;
+    const char *na = shop ? "THE SHOP" : PA.name, *nb = shop ? "THE SHOP" : PB.name;
     uint32_t ca = pa ? name_rgb(pa->color) : shop ? C_CAPT : C_DIM, cb = pb ? name_rgb(pb->color) : shop ? C_CAPT : C_DIM;
     render_text(fb, stride, lx, yn - PAGE_Y, 2, dim(C_CAPT, 70), "它的天性");
     static const char *const TRAIT[2] = { "BOLD", "SOCIAL" };
@@ -2538,7 +2538,7 @@ void setup_big_traits(const tank_t *t, int fi, uint16_t *fb, int stride, int x, 
         for (int p = 0; p < 2; p++) { float vp = p ? vb : va; if (vp < 0) continue; nature_mark(fb, stride, vx + (int)(bw * vp), by, p, p ? cb : ca); }
     }
     render_text(fb, stride, lx, py, 2, C_CAPT, "PARENTS");
-    if (shop) render_text(fb, stride, vx, py, 2, C_CAPT, "这里没有");
+    if (shop) render_text(fb, stride, vx, py, 2, C_CAPT, "NONE HERE");
     else if (first) render_text(fb, stride, vx, py, 2, C_CAPT, "初始鱼");
     else {
         int xx = vx;

@@ -31,14 +31,14 @@
 #define SAVE_MIN_GAP_S   30.0f
 
 const char *const MS_NAMES[MS_FISH_COUNT] = {
-    "入缸", "首次吃你喂的食", "首次靠近", "首次疾游", "首次吐泡",
+    "入缸", "first meal from you", "首次靠近", "首次疾游", "首次吐泡",
     "（已查看）", "（已停用）", "（已停用）", "首次跟随",
     "到幼鱼", "到成鱼", "到老鱼",
-    "首次在草里休息",
+    "first rest in the seagrass",
 };
 const char *const TMS_NAMES[TMS_COUNT] = {
     "一对", "三条", "四条", "五条", "（已停用）",   /* (bit 4: the sextet until 0.4.1) */
-    "首次睡整夜", "首次玩耍", "有鱼性情变了", "首次喂食",
+    "首次睡整夜", "首次玩耍", "the tank changed someone", "首次喂食",
     "首次剪草", "首次擦玻璃", "十只虾成群",
     "首次逛珊瑚礁",
     "首次变异",                    /* 0.4 (heredity) */
@@ -779,19 +779,19 @@ static void evo_spare_to(fish_t *f, uint16_t sp) {
 }
 /* ---- sand dollars ---- */
 const sd_item_t SD_ITEMS[SD_ITEM_COUNT] = {
-    { SD_ITEM_PLANT, "剑叶草", "宽阔直立叶片", "给小家伙们更多遮蔽", SD_PRICE_PLANT },   /* Strato's words (2026-09-16); the second line is 28 chars, the shop modal is 352 wide for it */
-    { SD_ITEM_SNAIL, "蜗牛",       "啃食玻璃上的藻，",   "鱼缸睡觉时也不停",  SD_PRICE_SNAIL },
-    { SD_ITEM_CASTLE, "CASTLE",     "石门配两座塔楼", "螃蟹有个窝",    SD_PRICE_CASTLE },   /* 2026-09-16; 0.4.3: in stages (SD_STAGED below) - these are the starter's words, its price the starter's */
-    { SD_ITEM_CORAL,  "CORAL",      "分枝礁珊瑚，",   "长几周，你挑色", SD_PRICE_CORAL },    /* 2026-09-23 */
-    { SD_ITEM_CLUSTER, "礁丛", "岩石上的成熟礁体，", "长满，然后开花",  SD_PRICE_CLUSTER },  /* 2026-09-24: the dearest; three looks on its page */
-    { SD_ITEM_SHRIMP,  "SHRIMP",    "一群樱桃虾", "吃残渣，还繁殖", SD_PRICE_SHRIMP },
-    { SD_ITEM_URCHIN,  "海胆", "啃高高的水草，",  "鱼缸睡觉时也不停",  SD_PRICE_URCHIN },  /* 2026-10-02: the episode 5 promise, a resident like the snail */  /* 2026-09-29: a resident, like the snail; Strato: "should mention that they multiply" (28 chars, as the plant's) */
-    { SD_ITEM_SEAHORSE, "海马",  "缠住你的手指，",  "鱼信任你快一倍", SD_PRICE_SEAHORSE },  /* 0.3.6: the tame one (28 chars, as the plant's) */
-    { SD_ITEM_PUMPKIN, "PUMPKIN",    "熄灯就发光", "十月款，归你", SD_PRICE_PUMPKIN },  /* 0.3.6: the seasonal lantern (Strato 10-17) */
-    { SD_ITEM_VOLCANO, "VOLCANO",    "岩石熔岩锥，",    "发光气泡往上冒", SD_PRICE_VOLCANO },  /* 0.3.9: DonB's bubble volcano (28 chars, as the plant's) */
-    { SD_ITEM_CRAB,    "草莓蟹", "挖出沙币，",      "在城堡或洞里打盹", SD_PRICE_CRAB },  /* 0.3.9: the strawberry crab (Vulcanite's crab, Strato's strawberry sheets) */
-    { SD_ITEM_OCTOPUS, "章鱼",         "从小长大，", "找沙币，爱躲藏",  SD_PRICE_OCTOPUS },  /* 0.4.3 (docs/octopus.md): its bit is 22, its row 11 */
-    { SD_ITEM_TREE,    "节日树",  "灯光闪烁发亮", "十二月款，归你", SD_PRICE_TREE },  /* 0.4.4 (docs/festive-tree.md): its bit is 23, its row 12; words and icon approved by Strato 11-25 */
+    { SD_ITEM_PLANT, "剑叶草", "BROAD, VERTICAL LEAVES", "MORE COVER FOR YOUR CRITTERS", SD_PRICE_PLANT },   /* Strato's words (2026-09-16); the second line is 28 chars, the shop modal is 352 wide for it */
+    { SD_ITEM_SNAIL, "蜗牛",       "GRAZES THE GLASS CLEAN,",   "EVEN WHILE THE TANK SLEEPS",  SD_PRICE_SNAIL },
+    { SD_ITEM_CASTLE, "CASTLE",     "A STONE GATE AND TWO TURRETS", "WITH A DEN FOR A CRAB",    SD_PRICE_CASTLE },   /* 2026-09-16; 0.4.3: in stages (SD_STAGED below) - these are the starter's words, its price the starter's */
+    { SD_ITEM_CORAL,  "CORAL",      "A BRANCHING REEF CORAL,",   "GROWS FOR WEEKS, YOUR COLOR", SD_PRICE_CORAL },    /* 2026-09-23 */
+    { SD_ITEM_CLUSTER, "礁丛", "A MATURE REEF ON A ROCK,", "FILLS OUT, THEN IT BLOOMS",  SD_PRICE_CLUSTER },  /* 2026-09-24: the dearest; three looks on its page */
+    { SD_ITEM_SHRIMP,  "SHRIMP",    "A SCHOOL OF CHERRY SHRIMP", "THEY EAT SCRAPS AND MULTIPLY", SD_PRICE_SHRIMP },
+    { SD_ITEM_URCHIN,  "海胆", "NIBBLES THE TALL GRASS,",  "EVEN WHILE THE TANK SLEEPS",  SD_PRICE_URCHIN },  /* 2026-10-02: the episode 5 promise, a resident like the snail */  /* 2026-09-29: a resident, like the snail; Strato: "should mention that they multiply" (28 chars, as the plant's) */
+    { SD_ITEM_SEAHORSE, "海马",  "HOLDS ON TO YOUR FINGER,",  "FISH TRUST YOU TWICE AS FAST", SD_PRICE_SEAHORSE },  /* 0.3.6: the tame one (28 chars, as the plant's) */
+    { SD_ITEM_PUMPKIN, "PUMPKIN",    "GLOWS WHEN THE LIGHTS GO OUT", "FOR OCTOBER, YOURS TO KEEP", SD_PRICE_PUMPKIN },  /* 0.3.6: the seasonal lantern (Strato 10-17) */
+    { SD_ITEM_VOLCANO, "VOLCANO",    "A CONE OF ROCK AND LAVA,",    "GLOWING BUBBLES RISE FROM IT", SD_PRICE_VOLCANO },  /* 0.3.9: DonB's bubble volcano (28 chars, as the plant's) */
+    { SD_ITEM_CRAB,    "草莓蟹", "DIGS UP SAND DOLLARS,",      "NAPS IN THE CASTLE OR CAVE", SD_PRICE_CRAB },  /* 0.3.9: the strawberry crab (Vulcanite's crab, Strato's strawberry sheets) */
+    { SD_ITEM_OCTOPUS, "章鱼",         "STARTS SMALL AND GROWS UP,", "FINDS SAND DOLLARS, HIDES",  SD_PRICE_OCTOPUS },  /* 0.4.3 (docs/octopus.md): its bit is 22, its row 11 */
+    { SD_ITEM_TREE,    "节日树",  "ITS LIGHTS TWINKLE AND GLOW", "FOR DECEMBER, YOURS TO KEEP", SD_PRICE_TREE },  /* 0.4.4 (docs/festive-tree.md): its bit is 23, its row 12; words and icon approved by Strato 11-25 */
 };
 /* the pumpkin's season (0.3.6; Strato 2026-10-17: "it can remain on their
  * board until they upgrade ... whatever release comes after oct 31 will
@@ -860,9 +860,9 @@ static void sd_tick(tank_t *t) {
 typedef struct { int item, n; int price[CASTLE_STAGES]; const char *words[CASTLE_STAGES][2]; } sd_staged_t;
 static const sd_staged_t SD_STAGED[] = {
     { 2, CASTLE_STAGES, { SD_PRICE_CASTLE, SD_PRICE_CASTLE_2, SD_PRICE_CASTLE_3 },
-      { { "石门配两座塔楼", "螃蟹有个窝" },          /* (<= 28 chars a line: the modal is 352 wide) */
-        { "塔楼更高，还亮灯", "黑暗中发光" },
-        { "再添两座塔和火炬", "在门口" } } },
+      { { "A STONE GATE AND TWO TURRETS", "WITH A DEN FOR A CRAB" },          /* (<= 28 chars a line: the modal is 352 wide) */
+        { "TALLER TOWERS, WITH LIGHTS", "THAT GLOW IN THE DARK" },
+        { "TWO MORE TOWERS, AND TORCHES", "BY THE GATE" } } },
 };
 static const sd_staged_t *staged(int item) {
     for (size_t k = 0; k < sizeof SD_STAGED / sizeof SD_STAGED[0]; k++) if (SD_STAGED[k].item == item) return &SD_STAGED[k];
@@ -2295,13 +2295,13 @@ static void arrival_conditions(const tank_t *t, int *met, int *total) {
 }
 
 /* how each gate is moved - the words behind the HOW? button */
-static const char *const TIP_TRUST[]  = { "把手指贴在玻璃上，", "别动。每条鱼待着", "就涨信任。连点3下", "会吓到鱼，", "掉信任。", NULL };
-static const char *const TIP_FEED[]   = { "点缸顶水面", "投饲料。一餐", "得等鱼吃到", "才算数。", NULL };
-static const char *const TIP_HOLD[]   = { "把手指贴在玻璃上，", "几秒。信任你的鱼", "会游过来，", "待着。先喂食：", "饿鱼不来。", NULL };
-static const char *const TIP_GROW[]   = { "鱼随时间长大，", "睡眠模式下", "长得更慢。", NULL };
-static const char *const TIP_CHANGE[] = { "鱼的性情会", "随互动自然", "慢慢变化。", NULL };   /* Strato: intentionally vague */
-static const char *const TIP_GRASS[]  = { "水草自己会长，", "鱼缸睡觉时", "长得最快。", NULL };
-static const char *const TIP_GLASS[]  = { "用鱼卡下的海绵", "擦玻璃。可解锁的", "小家伙能帮你", "保持干净。", NULL };   /* Strato's words; 0.4.2: only the sponge wipes */
+static const char *const TIP_TRUST[]  = { "REST A FINGER ON THE GLASS", "AND KEEP IT STILL. EVERY", "FISH EARNS TRUST WHILE IT", "RESTS THERE. 3 QUICK TAPS", "SCARE THEM AND COST TRUST.", NULL };
+static const char *const TIP_FEED[]   = { "TAP THE WATER AT THE TOP", "OF THE TANK TO DROP FOOD.", "A FEEDING COUNTS AS A MEAL", "ONCE A FISH EATS FROM IT.", NULL };
+static const char *const TIP_HOLD[]   = { "REST A FINGER ON THE GLASS", "FOR A FEW SECONDS. A FISH", "THAT TRUSTS YOU SWIMS OVER", "AND STAYS. FEED FIRST: A", "HUNGRY FISH WON'T COME.", NULL };
+static const char *const TIP_GROW[]   = { "FISH GROW WITH TIME,", "SLOWER WHEN THE TANK IS", "IN SLEEP MODE.", NULL };
+static const char *const TIP_CHANGE[] = { "FISH PERSONALITIES WILL", "NATURALLY DRIFT AS THEY", "INTERACT WITH THE WORLD.", NULL };   /* Strato: intentionally vague */
+static const char *const TIP_GRASS[]  = { "GRASS REGROWS ON ITS OWN,", "FASTEST WHILE THE TANK", "SLEEPS.", NULL };
+static const char *const TIP_GLASS[]  = { "WIPE THE GLASS WITH THE", "SPONGE UNDER A FISH'S CARD.", "UNLOCKABLE CRITTERS CAN", "HELP KEEP IT CLEAN.", NULL };   /* Strato's words; 0.4.2: only the sponge wipes */
 const char *const *progression_fry_tip(int kind) {
     switch (kind) {
     case FRY_REQ_TRUST:  return TIP_TRUST;
@@ -2337,47 +2337,47 @@ int progression_next_fry(const tank_t *t, fry_req_t out[FRY_REQ_MAX], bool *stag
         switch (g[i].kind) {
         case FRY_REQ_TRUST:
             snprintf(r->title, sizeof r->title, "TRUST");
-            snprintf(r->words, sizeof r->words, "所有鱼都要信任你");
-            snprintf(r->words2, sizeof r->words2, "至少 %d/10", need);
-            if (r->met) snprintf(r->progress, sizeof r->progress, "每条鱼都达标");
+            snprintf(r->words, sizeof r->words, "ALL FISH MUST HAVE TRUST");
+            snprintf(r->words2, sizeof r->words2, "OF AT LEAST %d OUT OF 10", need);
+            if (r->met) snprintf(r->progress, sizeof r->progress, "EVERY FISH DOES");
             else { int tenths = (int)(g[i].have * 10 + 0.5f);
-                   snprintf(r->progress, sizeof r->progress, "目前最低 %d.%d", tenths / 10, tenths % 10); }
+                   snprintf(r->progress, sizeof r->progress, "LOWEST NOW %d.%d", tenths / 10, tenths % 10); }
             break;
         case FRY_REQ_FEED:
             snprintf(r->title, sizeof r->title, "MEALS");
-            snprintf(r->words, sizeof r->words, "喂鱼至少");
-            snprintf(r->words2, sizeof r->words2, "一共 %d 次", need);
+            snprintf(r->words, sizeof r->words, "FEED THE FISH AT LEAST");
+            snprintf(r->words2, sizeof r->words2, "%d TIMES IN ALL", need);
             if (r->met) snprintf(r->progress, sizeof r->progress, "完成");
-            else snprintf(r->progress, sizeof r->progress, "目前 %d/%d", have, need);
+            else snprintf(r->progress, sizeof r->progress, "%d OF %d SO FAR", have, need);
             break;
         case FRY_REQ_HOLD:
             snprintf(r->title, sizeof r->title, "按住");
-            snprintf(r->words, sizeof r->words, "把手指贴在玻璃上，");
-            snprintf(r->words2, sizeof r->words2, "等鱼游过来");
+            snprintf(r->words, sizeof r->words, "REST A FINGER ON THE GLASS");
+            snprintf(r->words2, sizeof r->words2, "UNTIL A FISH SWIMS TO IT");
             snprintf(r->progress, sizeof r->progress, r->met ? "完成" : "还没");
             break;
         case FRY_REQ_GROW: {
             const fish_t *f = &t->fish[progression_youngest(t)];
             snprintf(r->title, sizeof r->title, "GROW");
-            snprintf(r->words, sizeof r->words, "最小的鱼必须");
-            snprintf(r->words2, sizeof r->words2, need >= STAGE_ADULT_AGE ? "长成成鱼" : "长成幼鱼");
-            snprintf(r->progress, sizeof r->progress, "%s是%s", f->name, STAGE_WORDS[f->stage & 3]);
+            snprintf(r->words, sizeof r->words, "THE YOUNGEST FISH MUST");
+            snprintf(r->words2, sizeof r->words2, need >= STAGE_ADULT_AGE ? "GROW INTO AN ADULT" : "GROW INTO A JUVENILE");
+            snprintf(r->progress, sizeof r->progress, "%s IS %s", f->name, STAGE_WORDS[f->stage & 3]);
             break; }
         case FRY_REQ_CHANGE: {
             const fish_t *f = &t->fish[progression_youngest(t)];
             snprintf(r->title, sizeof r->title, "CHANGE");
-            snprintf(r->words, sizeof r->words, "%s的性情", f->name);
-            snprintf(r->words2, sizeof r->words2, "必须开始变化");
+            snprintf(r->words, sizeof r->words, "%s'S PERSONALITY", f->name);
+            snprintf(r->words2, sizeof r->words2, "MUST START TO SHIFT");
             if (r->met) snprintf(r->progress, sizeof r->progress, "完成");
-            else snprintf(r->progress, sizeof r->progress, "已 %d%%", (int)(r->frac * 100 + 0.5f));
+            else snprintf(r->progress, sizeof r->progress, "%d%% THERE", (int)(r->frac * 100 + 0.5f));
             break; }
         case FRY_REQ_GLASS: {
             int pct = (int)(g[i].have * 100 + 0.5f), limit = (int)(ALGAE_DIRTY * 100 + 0.5f);
             snprintf(r->title, sizeof r->title, "GLASS");
-            snprintf(r->words, sizeof r->words, "不超过 %d%%", limit);          /* Strato's words, 2026-09-16 */
-            snprintf(r->words2, sizeof r->words2, "藻类覆盖");
-            if (r->met) snprintf(r->progress, sizeof r->progress, "目前够干净");
-            else snprintf(r->progress, sizeof r->progress, "目前覆盖 %d%%", pct);
+            snprintf(r->words, sizeof r->words, "NO MORE THAN %d%%", limit);          /* Strato's words, 2026-09-16 */
+            snprintf(r->words2, sizeof r->words2, "ALGAE COVERAGE");
+            if (r->met) snprintf(r->progress, sizeof r->progress, "CURRENTLY CLEAN ENOUGH");
+            else snprintf(r->progress, sizeof r->progress, "%d%% COVERED NOW", pct);
             break; }
         }
     }
@@ -2390,10 +2390,10 @@ int progression_next_fry(const tank_t *t, fry_req_t out[FRY_REQ_MAX], bool *stag
         r->kind = FRY_REQ_GRASS; r->met = tank_nursery_bed(t) >= 0;
         r->frac = r->met ? 1.0f : best / VEG_NURSERY;
         snprintf(r->title, sizeof r->title, "GRASS");
-        snprintf(r->words, sizeof r->words, "一丛水草必须长");
-        snprintf(r->words2, sizeof r->words2, "高到能藏身");
-        if (r->met) snprintf(r->progress, sizeof r->progress, "繁育草床已备好");
-        else snprintf(r->progress, sizeof r->progress, "最高草丛 %d%%", (int)(r->frac * 100 + 0.5f));
+        snprintf(r->words, sizeof r->words, "ONE GRASS BED MUST GROW");
+        snprintf(r->words2, sizeof r->words2, "TALL ENOUGH TO HIDE IN");
+        if (r->met) snprintf(r->progress, sizeof r->progress, "A NURSERY BED IS READY");
+        else snprintf(r->progress, sizeof r->progress, "TALLEST BED %d%% THERE", (int)(r->frac * 100 + 0.5f));
     }
     return n;
 }

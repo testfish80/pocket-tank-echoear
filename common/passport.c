@@ -93,14 +93,14 @@ void passport_home_waters(uint32_t home_tank, char *out, int cap) {
     /* (Strato 11-01: no word that sounds like a gadget - CHANNEL, STREAM, CURRENT, BANK, DOCKS and POINT were swapped out) */
     static const char *const A[64] = { "AMBER","AZURE","CORAL","PEARL","MISTY","SUNNY","QUIET","SILVER","GOLDEN","MOSSY","SANDY","BRIGHT","SALTY","BREEZY","CALM","DEEP",
         "STARRY","LUNAR","MINTY","MAPLE","CEDAR","OPAL","JADE","RUBY","COBALT","INDIGO","VELVET","MERRY","LUCKY","HAPPY","SWIFT","GENTLE","HIDDEN","SLEEPY","DREAMY","COZY",
-        "CRISP","FROSTY","HONEY","LEMON","OLIVE","PLUM","TIDAL","PEBBLE","WARM","清除","ROSY","DUSKY","DAWN","NORTH","SOUTH","EAST","WEST","MOON","SUN","STAR","CLOUD",
+        "CRISP","FROSTY","HONEY","LEMON","OLIVE","PLUM","TIDAL","PEBBLE","WARM","CLEAR","ROSY","DUSKY","DAWN","NORTH","SOUTH","EAST","WEST","MOON","SUN","STAR","CLOUD",
         "RAIN","SNOW","WIND","SPRING","SUMMER","AUTUMN","WINTER" };
     static const char *const P[64] = { "COVE","REEF","BAY","LAGOON","SHOAL","HOLLOW","HARBOR","INLET","CREEK","BROOK","POOL","POND","RIVER","DELTA","SOUND","KEY","ISLE",
         "ATOLL","TIDEPOOL","BASIN","BEACH","BLUFF","CAPE","CAVE","SHALLOWS","DEPTHS","DUNES","FALLS","FJORD","GARDEN","GROTTO","GULF","HAVEN","LAKE","MARSH","MEADOW","NOOK",
         "OASIS","PIER","COVES","RAPIDS","RIDGE","SANDS","SHORE","STRAIT","GROVE","TIDES","VALLEY","WATERS","WELLS","WHARF","BAYOU","CANAL","EDDY","GLEN","SPRINGS",
         "ISLAND","MOORINGS","LANDING","KELP","WAVES","COAST","SURF","ROCKS" };
     if (cap <= 0) return;
-    if (!home_tank) { snprintf(out, (size_t)cap, "远方水域"); return; }
+    if (!home_tank) { snprintf(out, (size_t)cap, "FAR WATERS"); return; }
     uint32_t h = home_tank * 0x9e3779b1u; h ^= h >> 15; h *= 0x85ebca77u; h ^= h >> 13;   /* (an ID's low bits alone would pair neighbors) */
     snprintf(out, (size_t)cap, "%s %s", A[h & 63], P[(h >> 6) & 63]);
 }

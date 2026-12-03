@@ -27,7 +27,7 @@ void tank_events_set(tank_event_fn fn, void *ud) { s_ev_fn = fn; s_ev_ud = ud; }
 void tank_emit(int ev, int fish) { if (s_ev_fn) s_ev_fn(ev, fish, s_ev_ud); }
 
 const char *const STAGE_NAMES[4] = { "fry", "juv", "adult", "elder" };
-const char *const TRAINED_NAMES[N_TRAINED_NAMES] = { "米拉", "闪电", "海带", "海苔" };
+const char *const TRAINED_NAMES[N_TRAINED_NAMES] = { "mira", "bolt", "kelp", "nori" };
 
 int tank_reflex_overrides = 0;   /* starvation-ignored episodes (diagnostic) */
 
@@ -193,12 +193,12 @@ typedef struct {
 } preset_t;
 static const preset_t ROSTER[] = {
     /* name    color     fin       accent    size  cur  lazy  turn */
-    { "米拉", 0x38dcc7, 0x1d9f98, 0xffd166, 1.08f, 7.5f, 0.2f, 3.2f },   /* (markings orange ffbd59 / cream ffe08a until 0.4's one palette) */
-    { "闪电", 0xff725c, 0xb83a43, 0xe8f1f2, 0.94f, 6.0f, 0.2f, 4.2f },
-    { "海带", 0x78d67d, 0x3f8b55, 0xa799ff, 0.86f, 4.0f, 0.1f, 3.2f },
-    { "海苔", 0xa799ff, 0x6b5ed6, 0x78d67d, 1.00f, 5.0f, 0.7f, 2.4f },
-    { "皮皮",  0xffd166, 0xc98a1e, 0x38dcc7, 0.90f, 6.5f, 0.3f, 3.8f },
-    { "索尔",  0xf48fb1, 0xb0456f, 0xe8f1f2, 1.04f, 5.5f, 0.4f, 2.9f },
+    { "mira", 0x38dcc7, 0x1d9f98, 0xffd166, 1.08f, 7.5f, 0.2f, 3.2f },   /* (markings orange ffbd59 / cream ffe08a until 0.4's one palette) */
+    { "bolt", 0xff725c, 0xb83a43, 0xe8f1f2, 0.94f, 6.0f, 0.2f, 4.2f },
+    { "kelp", 0x78d67d, 0x3f8b55, 0xa799ff, 0.86f, 4.0f, 0.1f, 3.2f },
+    { "nori", 0xa799ff, 0x6b5ed6, 0x78d67d, 1.00f, 5.0f, 0.7f, 2.4f },
+    { "pip",  0xffd166, 0xc98a1e, 0x38dcc7, 0.90f, 6.5f, 0.3f, 3.8f },
+    { "sol",  0xf48fb1, 0xb0456f, 0xe8f1f2, 1.04f, 5.5f, 0.4f, 2.9f },
 };
 #define ROSTER_N ((int)(sizeof ROSTER / sizeof ROSTER[0]))
 int tank_roster_count(void) { return ROSTER_N; }
