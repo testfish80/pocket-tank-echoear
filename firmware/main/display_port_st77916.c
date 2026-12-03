@@ -39,6 +39,8 @@
 #include "esp_log.h"
 #include "esp_heap_caps.h"
 #include "esp_timer.h"
+#include "nvs_flash.h"
+#include "nvs.h"
 #include "driver/gpio.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
@@ -140,7 +142,22 @@ void display_port_set_madctl(uint8_t v) { s_madctl = v; if (s_io) dcs(0x36, &v, 
 uint8_t display_port_madctl(void) { return s_madctl; }
 void display_port_frame_origin(int *px, int *py) { *px = 0; *py = 0; }
 int display_port_view(void) { return s_view; }
-void display_port_set_view(int view) { s_view = view == DISPLAY_VIEW_FULL ? DISPLAY_VIEW_FULL : DISPLAY_VIEW_FIT; }
+/* the view mode is remembered across reboots (NVS "tank", key "view"):
+ * 0 = FIT (the whole bowl inside the circle, the default), 1 = FULL.
+ * Changing it (serial `view full` / `view fit`, or the TankSerial buttons)
+ * saves it at once; the next boot restores it before the first frame. */
+static void view_save(void) {
+    nvs_handle_t h;
+    if (nvs_open("tank", NVS_READWRITE, &h) != ESP_OK) return;
+    nvs_set_u8(h, "view", (uint8_t)s_view); nvs_commit(h); nvs_close(h);
+}
+static void view_restore(void) {
+    nvs_handle_t h; uint8_t v;
+    if (nvs_open("tank", NVS_READONLY, &h) != ESP_OK) return;
+    if (nvs_get_u8(h, "view", &v) == ESP_OK && (v == DISPLAY_VIEW_FIT || v == DISPLAY_VIEW_FULL)) s_view = v;
+    nvs_close(h);
+}
+void display_port_set_view(int view) { s_view = view == DISPLAY_VIEW_FULL ? DISPLAY_VIEW_FULL : DISPLAY_VIEW_FIT; view_save(); }
 void display_port_panel_to_tank(int px, int py, float *tx, float *ty) {
     if (s_view == DISPLAY_VIEW_FULL) { *tx = (float)(px + FULL_OFF); *ty = (float)(py + FULL_OFF); }
     else { *tx = px * ((float)TANK_W / EE_PANEL); *ty = py * ((float)TANK_H / EE_PANEL); }
@@ -168,6 +185,7 @@ static uint8_t probe_es7210(void) {   /* 0x40..0x43 (AD0 / AD1 straps), the firs
 }
 
 bool display_port_init(void) {
+    view_restore();   /* the last view mode survives a reboot (NVS "tank" / "view") */
     i2c_guard_boot_clear(EE_PIN_I2C_SDA, EE_PIN_I2C_SCL);
     i2c_master_bus_config_t bus = { .i2c_port = I2C_NUM_0, .sda_io_num = EE_PIN_I2C_SDA, .scl_io_num = EE_PIN_I2C_SCL,
         .clk_source = I2C_CLK_SRC_DEFAULT, .glitch_ignore_cnt = 7, .flags.enable_internal_pullup = true };
