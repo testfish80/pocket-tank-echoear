@@ -95,4 +95,12 @@ void display_port_frame_origin(int *px, int *py);
 void display_port_set_view(int view);
 int  display_port_view(void);
 void display_port_panel_to_tank(int px, int py, float *tx, float *ty);
+/* the panel -> tank affine map for a view: tank = scale * panel + off, per
+ * axis (panel_to_tank written out, so the touch port can run its calibration
+ * in another view - see touch_port_ft3168.c view_to_cal). */
+void display_port_view_xform(int view, float *sx, float *ox, float *sy, float *oy);
+/* the view the touch calibration is referenced to: FIT, except a board whose
+ * glass is always FULL (FULL). The touch port converts a tap to it before its
+ * map, so FULL is as true as FIT. */
+int  display_port_cal_view(void);
 #endif

@@ -162,6 +162,14 @@ void display_port_panel_to_tank(int px, int py, float *tx, float *ty) {
     if (s_view == DISPLAY_VIEW_FULL) { *tx = (float)(px + FULL_OFF); *ty = (float)(py + FULL_OFF); }
     else { *tx = px * ((float)TANK_W / EE_PANEL); *ty = py * ((float)TANK_H / EE_PANEL); }
 }
+/* the view's affine map, panel_to_tank written out: FIT scales the 360 px
+ * glass up to the 466 px tank, FULL is px for px on the central crop. The
+ * calibration (the land, the keeper's fit) is fitted in FIT. */
+void display_port_view_xform(int view, float *sx, float *ox, float *sy, float *oy) {
+    if (view == DISPLAY_VIEW_FULL) { *sx = 1; *ox = FULL_OFF; *sy = 1; *oy = FULL_OFF; }
+    else { *sx = (float)TANK_W / EE_PANEL; *ox = 0; *sy = (float)TANK_H / EE_PANEL; *oy = 0; }
+}
+int display_port_cal_view(void) { return DISPLAY_VIEW_FIT; }
 void display_port_set_brightness(uint8_t level) {
     s_brightness = level;
     if (!s_dark) dcs(0x51, &level, 1);   /* dark: it waits for the first frame (display_port_flush) */

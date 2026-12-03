@@ -46,6 +46,10 @@ void display_port_frame_origin(int *px, int *py) { *px = 0; *py = 0; }
 void display_port_set_view(int view) { (void)view; }
 int  display_port_view(void) { return DISPLAY_VIEW_FIT; }
 void display_port_panel_to_tank(int px, int py, float *tx, float *ty) { *tx = (float)px; *ty = (float)py; }
+void display_port_view_xform(int view, float *sx, float *ox, float *sy, float *oy) {
+    (void)view; *sx = 1; *ox = 0; *sy = 1; *oy = 0;
+}
+int display_port_cal_view(void) { return DISPLAY_VIEW_FIT; }
 
 void display_port_flush_prof(int64_t *wait_us, int64_t *send_us) { *wait_us = *send_us = 0; }
 bool display_port_flush_async(const uint16_t *fb, void (*done)(const uint16_t *, void *), void *arg) { (void)fb; (void)done; (void)arg; return false; }

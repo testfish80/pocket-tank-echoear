@@ -117,6 +117,11 @@ bool board_is_v2(void) { return HB_V2 && !g_v1; }
 bool board_is_175(void) { return false; }
 void display_port_frame_origin(int *px, int *py) { *px = 0; *py = 0; }
 void display_port_panel_to_tank(int px, int py, float *tx, float *ty) { *tx = (float)px; *ty = (float)py; }
+int display_port_view(void) { return DISPLAY_VIEW_FIT; }   /* FIT: the sim's panel is the tank, px for px */
+int display_port_cal_view(void) { return DISPLAY_VIEW_FIT; }
+void display_port_view_xform(int view, float *sx, float *ox, float *sy, float *oy) {
+    (void)view; *sx = 1; *ox = 0; *sy = 1; *oy = 0;
+}
 void audio_port_prewarm(void) { }
 /* ---- link mode: the page and who saw the finger ---- */
 static bool g_link_page; static int g_link_down, g_link_calls;

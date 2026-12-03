@@ -597,9 +597,51 @@ static void cal_point(float rx, float ry, float *tx, float *ty);
  * (edge_stretch). Until 0.4.2 the reach left the keeper's map out: a calibrated tank's scrub stopped short of the glass
  * where the keeper's map pulled the reading in (Machito on Discord 11-07: "impossible to clean ... along the right edge",
  * fine after RESET TOUCH). */
-static void view_point(float rx, float ry, bool keeper, float *tx, float *ty) {
+static void cal_fit(float rx, float ry, bool keeper, float *tx, float *ty) {   /* the board's map + the keeper's, upright */
     cal_point(rx, ry, tx, ty);
     if (keeper) touch_fit_apply(adv_touch_fit_at(s_q), tx, ty, 0);   /* (the map for this way up: advanced.h, its sittings) */
+}
+static void view_point(float rx, float ry, bool keeper, float *tx, float *ty) {
+    cal_fit(rx, ry, keeper, tx, ty);
+    tank_quarter_from_upright(s_q, tx, ty);
+}
+/* FULL's tap is off (2026-12-04, the EchoEar): the land and the keeper's fit
+ * are fitted in the calibration view (FIT), but panel_to_tank in FULL is px
+ * for px, not 466/360 - so the land (20 tank px in FIT = 15.5 in FULL)
+ * overshoots by ~4.5 px in y, and a keeper's fit fitted in FIT reads wrong
+ * by up to a dozen px there. So a tap is run through the map in the
+ * calibration view and brought back: the view's own affine maps
+ * (display_port_view_xform), there and back. FIT is the calibration view,
+ * so this is the identity there and FIT is untouched. The quarter turn is
+ * the picture's, not the view's: it comes after the way back, in the
+ * current view's tank space. The reach (view_reach) stays on view_point:
+ * its stretch bands are the full frame's, and in FULL that leaves the
+ * stroke un-stretched - which is right, the panel already reaches the
+ * visible glass. */
+static void view_to_cal(float *x, float *y) {
+    int cur = display_port_view(), cal = display_port_cal_view();
+    if (cur == cal) return;
+    float csx, cox, csy, coy, fsx, fox, fsy, foy;
+    display_port_view_xform(cur, &csx, &cox, &csy, &coy);
+    display_port_view_xform(cal, &fsx, &fox, &fsy, &foy);
+    *x = fsx * ((*x - cox) / csx) + fox;
+    *y = fsy * ((*y - coy) / csy) + foy;
+}
+static void view_from_cal(float *x, float *y) {
+    int cur = display_port_view(), cal = display_port_cal_view();
+    if (cur == cal) return;
+    float csx, cox, csy, coy, fsx, fox, fsy, foy;
+    display_port_view_xform(cur, &csx, &cox, &csy, &coy);
+    display_port_view_xform(cal, &fsx, &fox, &fsy, &foy);
+    *x = csx * ((*x - fox) / fsx) + cox;
+    *y = csy * ((*y - foy) / fsy) + coy;
+}
+static void view_point_mapped(float rx, float ry, bool keeper, float *tx, float *ty) {   /* a tap: the map in the calibration view */
+    float fx = rx, fy = ry;
+    view_to_cal(&fx, &fy);
+    cal_fit(fx, fy, keeper, &fx, &fy);
+    view_from_cal(&fx, &fy);
+    *tx = fx; *ty = fy;
     tank_quarter_from_upright(s_q, tx, ty);
 }
 /* the panel's reach on the picture as shown: its raw extremes through view_point (the bias is live) */
@@ -662,7 +704,7 @@ static void map_touch(uint16_t px, uint16_t py, float *tx, float *ty) {
     if (rx > s_raw_x1) s_raw_x1 = rx;
     if (ry < s_raw_y0) s_raw_y0 = ry;
     if (ry > s_raw_y1) s_raw_y1 = ry;
-    view_point((float)rx, (float)ry, true, tx, ty);   /* the board's map, the keeper's, then turned with the picture */
+    view_point_mapped((float)rx, (float)ry, true, tx, ty);   /* the board's map, the keeper's, then turned with the picture - in the calibration view (above) */
 }
 /* The STROKE's reach to the glass (2026-10-01). The panel's report runs out
  * before the glass does: its raw 0..max lands, through the map above, on x

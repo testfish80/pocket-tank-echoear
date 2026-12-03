@@ -134,6 +134,11 @@ void display_port_panel_to_tank(int px, int py, float *tx, float *ty) {
     if (P4_ROT_DEFAULT == PPA_SRM_ROTATION_ANGLE_90) { *tx = (float)(P4_PANEL_H - 1 - py); *ty = (float)px; }
     else                                              { *tx = (float)py; *ty = (float)(P4_PANEL_W - 1 - px); }
 }
+/* (one view only - FULL - so the touch port's conversion is the identity.) */
+void display_port_view_xform(int view, float *sx, float *ox, float *sy, float *oy) {
+    (void)view; *sx = 1; *ox = 0; *sy = 1; *oy = 0;
+}
+int display_port_cal_view(void) { return DISPLAY_VIEW_FULL; }
 
 #if !defined(TANK_TAB5_HW) && !defined(TANK_P4_BETA)
 /* the panel's init table, Waveshare's for the 10.1 (their BSP, Apache-2.0) */

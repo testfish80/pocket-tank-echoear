@@ -294,6 +294,14 @@ void display_port_panel_to_tank(int px, int py, float *tx, float *ty) {
     if (s_view == DISPLAY_VIEW_FIT) { i = i * 1.25f + 0.5f; j = j * 1.25f + 0.5f; }
     *tx = i; *ty = j;
 }
+/* (the touch port's view conversion: not filled in here - this port's FIT is
+ * a 4/5 window (FIT_W x FIT_H, panel_to_tank above), and its calibration is
+ * referenced to the view it is in, so the conversion is the identity and the
+ * touch behaves exactly as before. The EchoEar's port has the real one.) */
+void display_port_view_xform(int view, float *sx, float *ox, float *sy, float *oy) {
+    (void)view; *sx = 1; *ox = 0; *sy = 1; *oy = 0;
+}
+int display_port_cal_view(void) { return display_port_view(); }
 
 static bool on_trans_done(esp_lcd_panel_io_handle_t io, esp_lcd_panel_io_event_data_t *ev, void *ctx) {
     (void)io; (void)ev; (void)ctx;
