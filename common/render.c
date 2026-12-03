@@ -11598,7 +11598,7 @@ static void passport_card_draw(ctx_t *c, uint16_t *fb, int stride, const tank_t 
     else if (s < 60) snprintf(here, sizeof here, "刚到");
     else snprintf(here, sizeof here, "已来 %d 分钟", (int)(s / 60));
     static const char *const STAGE_W[4] = { "小鱼", "JUVENILE", "ADULT", "老鱼" };
-    struct { const char *lbl, *val; } FL[4] = { { "名字", f->name }, { hlbl, home }, { "FORM", form }, { "STAGE", f->evo ? "PARAGON" : STAGE_W[f->stage & 3] } };   /* (0.4.3: a paragon's passport says so) */
+    struct { const char *lbl, *val; } FL[4] = { { "名字", f->name }, { hlbl, home }, { "FORM", form }, { "STAGE", f->evo ? "鱼王" : STAGE_W[f->stage & 3] } };   /* (0.4.3: a paragon's passport says so) */
     for (int i = 0; i < 4; i++) {
         int fy = Y + 33 + i * 26;
         draw_text(c, FX, fy, 1, LBL, FL[i].lbl);
@@ -11743,7 +11743,7 @@ static void gift_paint(ctx_t *c, const tank_t *t) {
     home_fields(pp->home_tank, pp->home_name, "FROM", flbl, sizeof flbl, from, sizeof from);
     snprintf(form, sizeof form, "%s %s", SHAPE_NAMES[f.shape % SHAPE_N], FINS_NAMES[f.fins % FINS_N]);
     static const char *const STAGE_W[4] = { "小鱼", "JUVENILE", "ADULT", "老鱼" };
-    struct { const char *lbl, *val; } FL[4] = { { "名字", f.name }, { flbl, from }, { "FORM", form }, { "STAGE", f.evo ? "PARAGON" : STAGE_W[pp->stage & 3] } };
+    struct { const char *lbl, *val; } FL[4] = { { "名字", f.name }, { flbl, from }, { "FORM", form }, { "STAGE", f.evo ? "鱼王" : STAGE_W[pp->stage & 3] } };
     for (int i = 0; i < 4; i++) {
         int fy = Y + 33 + i * 26;
         draw_text(c, FX, fy, 1, LBL, FL[i].lbl);
@@ -12679,10 +12679,10 @@ static const uint8_t *glyph(char ch) {
     return p ? FONT5X7[p - FONT_CHARS] : NULL;
 }
 
-/* Chinese text (2026-12-02, verification; 2026-12-03, compact 10x10 font):
+/* Chinese text (2026-12-02, verification; 2026-12-03, compact 8x8 font):
  * the 5x7 font above is ASCII only, so a Chinese character in a string used
  * to draw as nothing. font_zh16.h holds compact bitmaps (FONT_ZH16_SZ,
- * currently 10); draw_text decodes UTF-8 and draws those at the same scale
+ * currently 8); draw_text decodes UTF-8 and draws those at the same scale
  * as the ASCII glyphs (a CJK cell is FONT_ZH16_SZ px wide, an ASCII cell
  * 6 px, both times scale). Anything with no glyph in either table advances
  * a CJK cell blank, so a mixed line keeps its layout. */
@@ -12732,11 +12732,11 @@ static void draw_text(ctx_t *c, int x, int y, int scale, uint32_t rgb, const cha
             }
             x += 6 * scale;
         } else {
-            const uint16_t *g = zh16_glyph(cp);
+            const uint8_t *g = zh16_glyph(cp);
             if (g) {
                 for (int r = 0; r < FONT_ZH16_SZ; r++)
                     for (int k = 0; k < FONT_ZH16_SZ; k++)
-                        if (g[r] & (0x8000u >> k))
+                        if (g[r] & (0x80u >> k))
                             for (int yy = 0; yy < scale; yy++)
                                 span(c, x + k * scale, x + k * scale + scale - 1, y + r * scale + yy, &col, 255);
             }
@@ -15243,7 +15243,7 @@ void render_milestones(const tank_t *t, uint16_t *fb, int stride) {
             snprintf(g_ms_title, sizeof g_ms_title, "%s", f->name);
             /* THE PARAGON (0.4.3): PARAGON and its part once it has evolved; ELDER beside a gold EVOLVE button while its
                three wait (drawn below, ms_evolve_box); SOMETHING IS HAPPENING through its last hour before */
-            if (f->evo) snprintf(g_ms_caption, sizeof g_ms_caption, "至臻 - %s", tank_evo_name(f->evo)[0] ? tank_evo_name(f->evo) : "?");
+            if (f->evo) snprintf(g_ms_caption, sizeof g_ms_caption, "鱼王 - %s", tank_evo_name(f->evo)[0] ? tank_evo_name(f->evo) : "?");
             else if (progression_evo_sparkle(t, g_ms_row)) snprintf(g_ms_caption, sizeof g_ms_caption, "有动静了");
             else snprintf(g_ms_caption, sizeof g_ms_caption, "%s", STAGE_WORDS[f->stage & 3]);
             g_ms_caption2[0] = 0;                /* (its form: on MORE's FAMILY page since 0.4.2) */
@@ -15620,7 +15620,7 @@ static int ms_open(const tank_t *t, int row, bool tank_row, bool fry_row, int k,
             snprintf(g_ms_title, sizeof g_ms_title, "%s", f->name);
             /* THE PARAGON (0.4.3): PARAGON and its part once it has evolved; ELDER beside a gold EVOLVE button while its
                three wait (drawn below, ms_evolve_box); SOMETHING IS HAPPENING through its last hour before */
-            if (f->evo) snprintf(g_ms_caption, sizeof g_ms_caption, "至臻 - %s", tank_evo_name(f->evo)[0] ? tank_evo_name(f->evo) : "?");
+            if (f->evo) snprintf(g_ms_caption, sizeof g_ms_caption, "鱼王 - %s", tank_evo_name(f->evo)[0] ? tank_evo_name(f->evo) : "?");
             else if (progression_evo_sparkle(t, g_ms_row)) snprintf(g_ms_caption, sizeof g_ms_caption, "有动静了");
             else snprintf(g_ms_caption, sizeof g_ms_caption, "%s", STAGE_WORDS[f->stage & 3]);
             g_ms_caption2[0] = 0;                /* (its form: on MORE's FAMILY page since 0.4.2) */
@@ -15751,7 +15751,7 @@ static void entry_card_draw(ctx_t *c, uint16_t *fb, int stride, const coll_entry
     snprintf(form, sizeof form, "%s %s", SHAPE_NAMES[e->shape % SHAPE_N], FINS_NAMES[e->fins % FINS_N]);
     fmt_met(met, sizeof met, e->met_unix); fmt_dur(here, sizeof here, e->here_s);
     snprintf(visits, sizeof visits, "%u 次来访", (unsigned)e->visits);
-    struct { const char *lbl, *val; } FL[4] = { { "名字", f.name }, { hlbl, home }, { "FORM", form }, { "STAGE", e->evo ? "PARAGON" : STAGE_W[e->stage & 3] } };
+    struct { const char *lbl, *val; } FL[4] = { { "名字", f.name }, { hlbl, home }, { "FORM", form }, { "STAGE", e->evo ? "鱼王" : STAGE_W[e->stage & 3] } };
     for (int i = 0; i < 4; i++) {
         int fy = Y + 33 + i * 26;
         draw_text(c, FX, fy, 1, LBL, FL[i].lbl);
@@ -16014,7 +16014,7 @@ void render_notice(const tank_t *t, uint16_t *fb, int stride, int kind, int fish
     } else if (kind == NOTICE_EVOLVE || kind == NOTICE_PARAGON) {   /* THE PARAGON (0.4.3): READY TO EVOLVE (its three are rolled) / IS NOW A PARAGON */
         if (f) { snprintf(title, sizeof title, "%s", f->name);
                  if (kind == NOTICE_EVOLVE) snprintf(caption, sizeof caption, "可以进化了");
-                 else { snprintf(caption, sizeof caption, "已成至臻"); caption2 = tank_evo_name(f->evo); evo_line2 = caption2; }
+                 else { snprintf(caption, sizeof caption, "已成鱼王"); caption2 = tank_evo_name(f->evo); evo_line2 = caption2; }
                  render_fish_preview(fb, stride, X + W / 2, Y + (kind == NOTICE_PARAGON ? 36 : 48), f->size * (kind == NOTICE_PARAGON ? 1.2f : 1.6f), f->color, f->fin, f->accent, f,
                                      kind == NOTICE_PARAGON ? FISH_ROOM_ROW : FISH_ROOM_CARD, t->clock); }   /* (the paragon's card has a third line: its fish sits higher, in a row's room) */
     } else if (kind == 2) {                                   /* NOTICE_STAGE */

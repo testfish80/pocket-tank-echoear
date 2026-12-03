@@ -66,7 +66,12 @@ CONFIG_FREERTOS_HZ=1000
 CONFIG_ESP_TASK_WDT_TIMEOUT_S=20
 CONFIG_ESP_TASK_WDT_PANIC=y
 CONFIG_ESP_TASK_WDT_CHECK_IDLE_TASK_CPU0=n
-CONFIG_COMPILER_OPTIMIZATION_PERF=y
+# Size over speed (2026-12-03): the app partition is 0x280000 and the
+# firmware was 0x271000 on v5.4.1 / 0x281000 on v5.5.1 (over by 0x1000).
+# -Os saves ~64 KB of code vs -O2 (PERF) and brings the binary to 0x261000,
+# leaving room for the v5.5.1 delta and the Chinese font. Do not flip this
+# back to PERF without checking the binary still fits both IDF versions.
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
 
 # real board: AMOLED + touch
 CONFIG_POCKET_TANK_DISPLAY_SH8601=y
