@@ -249,8 +249,8 @@ void shelf_boot(int64_t now_unix) {
         s_now.magic = NOW_MAGIC; s_now.layout = SHELF_LAYOUT; s_now.id = s_n ? s_next++ : 1; s_now.type = 0;
         s_now.pos = 0;
         for (int p = 0; p < SHELF_POS_MAX; p++) { bool used = false; for (int i = 0; i < s_n && !used; i++) used = s_t[i].h.pos == p; if (!used) { s_now.pos = (uint8_t)p; break; } }
-        snprintf(s_now.name, sizeof s_now.name, "MY TANK");
-        for (unsigned n = 2; name_worn(s_now.name, s_now.id) && n < 1024; n++) snprintf(s_now.name, sizeof s_now.name, "TANK %u", n);
+        snprintf(s_now.name, sizeof s_now.name, "我的鱼缸");
+        for (unsigned n = 2; name_worn(s_now.name, s_now.id) && n < 1024; n++) snprintf(s_now.name, sizeof s_now.name, "鱼缸%u", n);
         if (s_n) printf("shelf: no record of the tank on the glass - it is tank %u, %s\n", (unsigned)s_now.id, s_now.name);
         save_now();
     }
@@ -373,7 +373,7 @@ static int new_tank(int type, int variant, const char *name, int64_t now_unix) {
     else for (unsigned n = 2; n < 1024; n++) {
         const char *kind = type == SHELF_TYPE_JELLY ? "JELLIES" : type == SHELF_TYPE_PIRANHA ? "PIRANHA" : type == SHELF_TYPE_MINNOWS ? "MINNOWS" : NULL;   /* (7 letters: a plate line) */
         if (kind) { if (n == 2) snprintf(h.name, sizeof h.name, "%s", kind); else snprintf(h.name, sizeof h.name, "%s %u", kind, n - 1); }
-        else snprintf(h.name, sizeof h.name, "TANK %u", n);
+        else snprintf(h.name, sizeof h.name, "鱼缸%u", n);
         bool used = !strcmp(s_now.name, h.name);
         for (int i = 0; i < s_n && !used; i++) used = !strcmp(s_t[i].h.name, h.name);
         if (!used) break;
@@ -621,7 +621,7 @@ bool shelf_erase_all(void) {
     shelf_tank_t was; size_t got = 0; uint32_t next = 0;
     memset(&s_now, 0, sizeof s_now);
     s_now.magic = NOW_MAGIC; s_now.layout = SHELF_LAYOUT; s_now.id = 1;
-    snprintf(s_now.name, sizeof s_now.name, "MY TANK");
+    snprintf(s_now.name, sizeof s_now.name, "我的鱼缸");
     s_next = 2; s_lived_h = -1;
     if (!(shelf_port_frame_get("now", &was, sizeof was, &got) && got == sizeof was && !memcmp(&was, &s_now, sizeof was)) && !save_now()) ok = false;
     if (!(shelf_port_frame_get("next", &next, sizeof next, &got) && got == sizeof next && next == s_next) && !shelf_port_frame_set("next", &s_next, sizeof s_next)) ok = false;
@@ -682,8 +682,8 @@ bool shelf_rename(int i, const char *name) {
         memcpy(nm, ln[0], a); nm[a] = '\n'; memcpy(nm + a + 1, ln[1], b);
     } else if (ln[0][0] || ln[1][0]) memcpy(nm, ln[0][0] ? ln[0] : ln[1], strlen(ln[0][0] ? ln[0] : ln[1]));   /* (one line: up to 15, an old name) */
     else {                                                  /* its place's TANK n - or, when a MOVE left that on another tank, the lowest n none wears */
-        snprintf(nm, sizeof nm, "TANK %u", (unsigned)h.pos + 1);
-        for (unsigned n = 2; name_worn(nm, h.id) && n < 1024; n++) snprintf(nm, sizeof nm, "TANK %u", n);
+        snprintf(nm, sizeof nm, "鱼缸%u", (unsigned)h.pos + 1);
+        for (unsigned n = 2; name_worn(nm, h.id) && n < 1024; n++) snprintf(nm, sizeof nm, "鱼缸%u", n);
     }
     (void)nl;
     if (!memcmp(nm, h.name, sizeof nm)) return true;
@@ -754,7 +754,7 @@ void shelf_carry_done(void) { if (!shelf_port_frame_del("carry")) s_open.del_car
 float shelf_lived_h(void) { return s_lived_h; }
 void shelf_keeper_name(char *out) {
     unsigned n; char more;
-    if (!s_now.name[0] || !strcmp(s_now.name, "MY TANK") || sscanf(s_now.name, "TANK %u%c", &n, &more) == 1) { out[0] = 0; return; }
+    if (!s_now.name[0] || !strcmp(s_now.name, "我的鱼缸") || !strcmp(s_now.name, "MY TANKS") || sscanf(s_now.name, "TANK %u%c", &n, &more) == 1) { out[0] = 0; return; }
     passport_clean_tank_name(out, s_now.name);
 }
 

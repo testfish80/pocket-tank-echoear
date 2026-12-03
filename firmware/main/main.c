@@ -1451,7 +1451,7 @@ static bool jelly_row_locked(void) { return true; }   /* the big screens: NOT YE
 #else
 static bool jelly_row_locked(void) { return shelf_jelly_themes() != (1u << JELLY_THEME_N) - 1 && !net_port_crew(); }
 #endif
-#define JELLY_ROW_ALL "ALL THREE THEMES ARE INSTALLED."   /* (four lines at most on the bowl: the line alone) */
+#define JELLY_ROW_ALL "三个主题都已安装。"   /* (four lines at most on the bowl: the line alone) */
 /* the page is still: drawn ONCE as it opens or changes (the wood's grain is per pixel - ~90 ms on the 1.8,
    9 fps if drawn every frame) into a PSRAM copy, then copied each frame. Never drop the frame rate. */
 #ifdef TANK_P4
@@ -1511,12 +1511,12 @@ static void shelf_render(uint16_t *fb) {
                 const bool pic_p = lib_thumb(LIB_THUMB_PIRANHA, pt, tw, th), pic_m = lib_thumb(LIB_THUMB_MINNOWS, mt, tw, th);
                 const int pp = shelf_xt_price(SHELF_TYPE_PIRANHA), pm = shelf_xt_price(SHELF_TYPE_MINNOWS); const bool crew = net_port_crew();
                 library_row_t r[2] = {
-                    { "PIRANHAS", "A HUNGRY SHOAL IN DARK WATER. TAP TO DROP MEAT.", pic_p ? pt : NULL, true, pp < 0, pp < 0 ? 0 : pp, pp < 0, pp >= 0 && !crew },
-                    { "MINNOWS", "HUNDREDS OF TINY FISH MOVING AS ONE. TAP, DRAG OR FEED.", pic_m ? mt : NULL, true, pm < 0, pm < 0 ? 0 : pm, pm < 0, pm >= 0 && !crew } };
+                    { "PIRANHAS", "暗水里一群饿鱼，点一下喂肉。", pic_p ? pt : NULL, true, pp < 0, pp < 0 ? 0 : pp, pp < 0, pp >= 0 && !crew },
+                    { "MINNOWS", "几百条小鱼一起游，点、拖或喂食。", pic_m ? mt : NULL, true, pm < 0, pm < 0 ? 0 : pm, pm < 0, pm >= 0 && !crew } };
 #ifdef TANK_P4
                 r[0].locked = r[1].locked = true;             /* (the big screens: NOT YET, whatever the shelf holds - 0.4.4) */
 #endif
-                render_library(s_shelf_page, TANK_W, r, 2, (int)tank.sd_balance, "MORE KINDS OF TANK ARE COMING");
+                render_library(s_shelf_page, TANK_W, r, 2, (int)tank.sd_balance, "更多鱼缸即将推出");
                 if (s_sh_note) { render_library_note_name(s_note_name); render_library_note(s_shelf_page, TANK_W); render_library_note_name(NULL); }
             } else {
                 const uint16_t *fish_th = s_jm ? NULL : s_shelf_thumb;   /* (a jelly tank on the glass: a fish tank's own snapshot from the shelf) */
@@ -1524,11 +1524,11 @@ static void shelf_render(uint16_t *fb) {
                     if (shelf_get(k)->type == SHELF_TYPE_FISH && shelf_thumb(k, s_sh_thumbs, (size_t)tw * th)) fish_th = s_sh_thumbs;
                 const unsigned have = shelf_jelly_themes(); const bool all = have == (1u << JELLY_THEME_N) - 1;   /* (0.4.3: up to three, one a theme) */
                 library_row_t r[2] = {
-                    { "FISH TANK", "FISH THAT THINK FOR THEMSELVES. FEED THEM, TEND THE TANK, WATCH THEM GROW.",
+                    { "鱼缸", "鱼会自己思考，喂它们、打理鱼缸、看它们长大。",
                       fish_th, false, true, shelf_price(), false, false },
-                    { "JELLY TANK", all ? JELLY_ROW_ALL : "GLOWING JELLIES DRIFTING IN THE DARK. NOTHING TO DO BUT WATCH.",
+                    { "水母缸", all ? JELLY_ROW_ALL : "发光水母在黑暗中漂浮，只需静静看。",
                       jth[0], true, have != 0, 0, all, jelly_row_locked() } };
-                render_library(s_shelf_page, TANK_W, r, 2, (int)tank.sd_balance, "MORE KINDS OF TANK ARE COMING");
+                render_library(s_shelf_page, TANK_W, r, 2, (int)tank.sd_balance, "更多鱼缸即将推出");
                 if (s_sh_note) render_library_note(s_shelf_page, TANK_W);
             }
         } else {
@@ -1561,7 +1561,7 @@ static void shelf_render(uint16_t *fb) {
             const shelf_tank_t *t = sh_card_tank();
             const bool jelly_card = t && t->type == SHELF_TYPE_JELLY;
             const bool xt_card = t && SHELF_TYPE_EXPERIMENTAL(t->type);   /* (the flask on its card) */
-            const char *card_kind = !t ? "" : t->type == SHELF_TYPE_JELLY ? "JELLY TANK" : t->type == SHELF_TYPE_PIRANHA ? "PIRANHA TANK" : t->type == SHELF_TYPE_MINNOWS ? "MINNOW TANK" : "FISH TANK";
+            const char *card_kind = !t ? "" : t->type == SHELF_TYPE_JELLY ? "水母缸" : t->type == SHELF_TYPE_PIRANHA ? "食人鱼缸" : t->type == SHELF_TYPE_MINNOWS ? "小鱼群缸" : "鱼缸";
             render_shelf_set_jelly(jelly_card ? jelly_theme_name(t->variant) : NULL);
             render_shelf_set_xt(!t ? NULL : t->type == SHELF_TYPE_PIRANHA ? "PIRANHAS" : t->type == SHELF_TYPE_MINNOWS ? "MINNOWS" : NULL);   /* (its card and REMOVE speak of jellies, name its theme) */
             if (s_sh_card == SH_CARD_GLASS) card_thumb = s_shelf_thumb;
@@ -1576,7 +1576,7 @@ static void shelf_render(uint16_t *fb) {
             } else if (t) {
                 shelf_slot_t cs = { t->time_mode == SHELF_TIME_PAUSED ? SHELF_PAUSED : SHELF_DORMANT, t->name, xt_card, card_thumb };
                 int64_t now = clock_port_now_unix(), d = now > t->shelved_unix ? (now - t->shelved_unix) / 86400 : 0;
-                render_shelf_card(s_shelf_page, TANK_W, &cs, xt_card ? card_kind : t->save_len ? "FISH TANK" : "FISH TANK - NEW", (int)d, -1);
+                render_shelf_card(s_shelf_page, TANK_W, &cs, xt_card ? card_kind : t->save_len ? "鱼缸" : "新建鱼缸", (int)d, -1);
             }
         }
         s_shelf_baked = true;
@@ -2796,7 +2796,7 @@ static void tank_task(void *arg) {
                         else ESP_LOGI(TAG, "loading: the boot show is over, the tank is the tank after %lld ms (%d frames, %.1f fps; the grass drawn live, no loop)", (now - s_load_t0) / 1000,
                                       s_show_frames, s_show_frames * 1e6f / (float)(now - s_show_t0 + 1));
                     }
-                } else if (s_show_tried && render_grass_loop_warming()) render_loading(fb[cur], TANK_W, shelf_now()->name, tank.clock, s_load_swap ? NULL : "WAKING THE TANK");
+                } else if (s_show_tried && render_grass_loop_warming()) render_loading(fb[cur], TANK_W, shelf_now()->name, tank.clock, s_load_swap ? NULL : "正在唤醒鱼缸");
                 else if (!s_show_tried) memset(fb[cur], 0, (size_t)TANK_W * TANK_H * sizeof(uint16_t));   /* (dark until the show starts; no show and no loop: the tank frame drawn above) */
                 if (USE_RESTORE) render_touch_all();
             }
@@ -3138,7 +3138,7 @@ static void request_update(bool add) {
     bat_hist_save();
     batlog_add(battery_pct(), battery_port_vbat_mv(), display_port_brightness(), false, "update");
     audio_port_sleep();
-    ota_valid_now(add ? "ADD A NETWORK" : "CHECK FOR UPDATES");
+    ota_valid_now(add ? "添加网络" : "检查更新");
     update_mode_request(add);                /* restarts */
 }
 void device_update_check(void) { request_update(false); }

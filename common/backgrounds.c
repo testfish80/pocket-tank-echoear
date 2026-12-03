@@ -36,8 +36,8 @@ static const bg_water_t BG_W[BG_N] = {
     [BG_VENT]     = { 0x1a3442, 0x10202a, 0x0e0c0a, 0.40f, 0.60f },   /* dark, warm at the floor */
     [BG_MANGROVE] = { 0x5e7448, 0x2c3e2c, 0x0d150d, 0.38f, 0.62f },   /* olive and silty, bright under the canopy, gone dark by the floor */
 };
-static const char *const BG_NAME[BG_N] = { "OPEN WATER", "ATLANTIS", "KELP FOREST", "TWILIGHT DEEP", "LAGOON", "ROCK RIDGES", "REEF WALLS", "GROTTO",
-                                             "SUNKEN SHIP", "EMBERS", "MANGROVES" };   /* (EMBERS: Strato's title, 11-11, for the volcanic vent - BG_VENT in the code) */
+static const char *const BG_NAME[BG_N] = { "开阔水域", "ATLANTIS", "海带林", "暮色深海", "LAGOON", "岩石岭", "礁壁", "GROTTO",
+                                             "沉船", "EMBERS", "MANGROVES" };   /* (EMBERS: Strato's title, 11-11, for the volcanic vent - BG_VENT in the code) */
 #ifdef TANK_P4                                    /* (the wide kelp has its far stand: three) */
 static const uint8_t BG_LAYERS[BG_N] = { 0, 5, 3, 0, 1, 5, 5, 2, 4, 4, 3 };
 #else
@@ -45,17 +45,17 @@ static const uint8_t BG_LAYERS[BG_N] = { 0, 5, 2, 0, 1, 5, 5, 2, 4, 4, 3 };
 #endif
 const char *bg_name(int bg) { return (unsigned)bg < BG_N ? BG_NAME[bg] : BG_NAME[0]; }
 static const char *const BG_WORDS[BG_N][2] = {     /* (approved by Strato 11-05) */
-    { "THE TANK AS IT STARTED,", "CLEAR OPEN WATER" },
-    { "OLD STONE COLUMNS,", "A TEMPLE LONG UNDER WATER" },
-    { "A FOREST OF TALL KELP", "IN GREEN WATER" },
-    { "DEEP BLUE WATER, A GLOW", "AND DRIFTING SPECKS" },
-    { "BRIGHT SHALLOW WATER", "AND A SANDY SLOPE" },
-    { "RIDGE AFTER RIDGE OF ROCK", "FADING INTO THE DEEP" },
-    { "CORAL ON ROCKY WALLS,", "OPEN WATER BETWEEN" },
-    { "LOOK OUT OF A CAVE", "INTO THE OPEN SEA" },
-    { "AN OLD WOODEN SHIP", "RESTING ON THE SEABED" },          /* (0.4.2: Strato approved these three 2026-11-13) */
-    { "HOT VENTS IN THE DARK,", "GLOWING CHIMNEYS" },
-    { "TANGLED ROOTS REACHING", "DOWN INTO MURKY WATER" },
+    { "最初的鱼缸，", "清澈开阔水" },
+    { "古老石柱，", "水下古神庙" },
+    { "高大海带林", "绿水之中" },
+    { "深蓝水域，微光", "漂浮微粒" },
+    { "明亮浅水", "沙质斜坡" },
+    { "层层叠叠岩石", "隐入深海" },
+    { "岩壁上的珊瑚，", "其间开阔水" },
+    { "从洞穴望出去", "面向开阔大海" },
+    { "一艘旧木船", "静卧海底" },          /* (0.4.2: Strato approved these three 2026-11-13) */
+    { "黑暗中的热泉口，", "发光烟囱" },
+    { "缠结树根向下", "伸入浑浊水域" },
 };
 void bg_words(int bg, const char **l1, const char **l2) { if ((unsigned)bg >= BG_N) bg = 0; *l1 = BG_WORDS[bg][0]; *l2 = BG_WORDS[bg][1]; }
 int bg_layers(int bg) { return (unsigned)bg < BG_N ? BG_LAYERS[bg] : 0; }

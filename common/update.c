@@ -200,7 +200,7 @@ static void wifi_mark(uint16_t *fb, int stride, int cx, int by, uint32_t rgb) { 
     }
 }
 static void page_title(uint16_t *fb, int stride, const char *s) { text_c(fb, stride, SET_TITLE_Y, 3, C_TEXT, s); }
-static void page_back(uint16_t *fb, int stride) { render_button(fb, stride, UPD_CLOSE_X, UPD_CLOSE_Y, UPD_CLOSE_W, UPD_CLOSE_H, C_INNER, C_EDGE, "BACK", 2); }
+static void page_back(uint16_t *fb, int stride) { render_button(fb, stride, UPD_CLOSE_X, UPD_CLOSE_Y, UPD_CLOSE_W, UPD_CLOSE_H, C_INNER, C_EDGE, "返回", 2); }
 int updates_info_fit(const char *label, const char *value, char *out, size_t cap) {
     const int right = UPD_X + UPD_W;
     snprintf(out, cap, "%s", value);
@@ -215,7 +215,7 @@ static void info_row(uint16_t *fb, int stride, int row, const char *label, const
     render_text(fb, stride, x, UPD_INFO_Y + row * UPD_INFO_DY, 2, C_TEXT, shown);
 }
 static void render_nets_face(uint16_t *fb, int stride) {
-    page_title(fb, stride, "WI-FI");
+    page_title(fb, stride, "无线网");
     const int armed = updates_forget_row();
     const wifi_nets_t *w = net_port_nets(); const int nets = w->n;
     const int ty = (UPD_NET_H - 14) / 2;                               /* a size-2 line in the middle of a row */
@@ -230,14 +230,14 @@ static void render_nets_face(uint16_t *fb, int stride) {
         char shown[UPD_NAME_CHARS + 1]; wifi_name_fit(shown, sizeof shown, w->net[i].ssid, UPD_NAME_CHARS);
         update_text(fb, stride, UPD_NAME_X, y + ty, 2, C_TEXT, shown);
         if (i == 0 && w->net[0].joined) check_mark(fb, stride, UPD_X + 8, y + ty, C_TEXT);
-        if (armed == i) render_button(fb, stride, UPD_FORGET_X, y, UPD_FORGET_W, UPD_FORGET_H, C_GO, C_GO_E, "SURE?", 2);
+        if (armed == i) render_button(fb, stride, UPD_FORGET_X, y, UPD_FORGET_W, UPD_FORGET_H, C_GO, C_GO_E, "确定？", 2);
         else render_button(fb, stride, UPD_FORGET_X, y, UPD_FORGET_W, UPD_FORGET_H, C_INNER, C_DIM, "FORGET", 2);
     }
     if (nets && w->net[0].joined) {                                    /* what the mark means, in words */
         check_mark(fb, stride, UPD_X + 8, UPD_LEGEND_Y, C_QUIET);
-        render_text(fb, stride, UPD_NAME_X, UPD_LEGEND_Y, 2, C_QUIET, "LAST USED");
+        render_text(fb, stride, UPD_NAME_X, UPD_LEGEND_Y, 2, C_QUIET, "最近使用");
     }
-    render_button(fb, stride, UPD_X, UPD_ADD_Y, UPD_W, UPD_BTN40, C_GO, C_GO_E, "ADD A NETWORK", 2);
+    render_button(fb, stride, UPD_X, UPD_ADD_Y, UPD_W, UPD_BTN40, C_GO, C_GO_E, "添加网络", 2);
     page_back(fb, stride);
 }
 #ifdef TANK_P4
@@ -298,14 +298,14 @@ static void render_updates_wide(uint16_t *fb, int stride) {
     wu_info(fb, stride, 0, "VERSION", line);
     wu_info(fb, stride, 1, "BUILD", version_port_string());
     char code[NET_CODE_LEN + 1];
-    if (net_port_board_code(code)) wu_info(fb, stride, 2, net_port_crew() ? "HATCHERY CREW" : "BOARD CODE", code);
-    render_button(fb, stride, WU_FX(WU_LX), WU_FY(WU_CHECK_Y), WU_W, WU_BTN_H, C_GO, C_GO_E, "CHECK FOR UPDATES", 3);
-    render_text(fb, stride, WU_FX(WU_LX), WU_FY(WU_TEXT_Y), 2, C_QUIET, "WHILE UPDATING, THE BOARD");
-    render_text(fb, stride, WU_FX(WU_LX), WU_FY(WU_TEXT_Y + 22), 2, C_QUIET, "PAUSES AND REBOOTS ITSELF");
-    render_button(fb, stride, WU_FX(WU_LX), WU_FY(WU_BACK_Y), WU_BACK_W, WU_BACK_H, C_INNER, C_EDGE, "BACK", 3);
+    if (net_port_board_code(code)) wu_info(fb, stride, 2, net_port_crew() ? "孵化团队" : "主板代码", code);
+    render_button(fb, stride, WU_FX(WU_LX), WU_FY(WU_CHECK_Y), WU_W, WU_BTN_H, C_GO, C_GO_E, "检查更新", 3);
+    render_text(fb, stride, WU_FX(WU_LX), WU_FY(WU_TEXT_Y), 2, C_QUIET, "更新时，主板");
+    render_text(fb, stride, WU_FX(WU_LX), WU_FY(WU_TEXT_Y + 22), 2, C_QUIET, "会暂停并重启");
+    render_button(fb, stride, WU_FX(WU_LX), WU_FY(WU_BACK_Y), WU_BACK_W, WU_BACK_H, C_INNER, C_EDGE, "返回", 3);
     /* WI-FI */
     render_big_pane(fb, stride, BIG_WD_X, BIG_WD_W, true);
-    wu_mid(fb, stride, BIG_WD_X, BIG_WD_W, BIG_WC_Y + 22, 4, C_TEXT, "WI-FI");
+    wu_mid(fb, stride, BIG_WD_X, BIG_WD_W, BIG_WC_Y + 22, 4, C_TEXT, "无线网");
     const int armed = updates_forget_row();
     const wifi_nets_t *w = net_port_nets(); const int nets = w->n;
     const int ty = (WU_BTN_H - 14) / 2;
@@ -320,14 +320,14 @@ static void render_updates_wide(uint16_t *fb, int stride) {
         char shown[40]; wifi_name_fit(shown, sizeof shown, w->net[i].ssid, WU_NAME_CHARS > 39 ? 39 : WU_NAME_CHARS);
         update_text(fb, stride, WU_FX(WU_NAME_X), WU_FY(y + ty), 2, C_TEXT, shown);
         if (i == 0 && w->net[0].joined) check_mark(fb, stride, WU_FX(WU_RX + 12), WU_FY(y + ty), C_TEXT);
-        if (armed == i) render_button(fb, stride, WU_FX(WU_FORGET_X), WU_FY(y), WU_FORGET_W, WU_BTN_H, C_GO, C_GO_E, "SURE?", 2);
+        if (armed == i) render_button(fb, stride, WU_FX(WU_FORGET_X), WU_FY(y), WU_FORGET_W, WU_BTN_H, C_GO, C_GO_E, "确定？", 2);
         else render_button(fb, stride, WU_FX(WU_FORGET_X), WU_FY(y), WU_FORGET_W, WU_BTN_H, C_INNER, C_DIM, "FORGET", 2);
     }
     if (nets && w->net[0].joined) {                                    /* what the mark means, in words */
         check_mark(fb, stride, WU_FX(WU_RX + 12), WU_FY(WU_LEGEND_Y), C_QUIET);
-        render_text(fb, stride, WU_FX(WU_NAME_X), WU_FY(WU_LEGEND_Y), 2, C_QUIET, "LAST USED");
+        render_text(fb, stride, WU_FX(WU_NAME_X), WU_FY(WU_LEGEND_Y), 2, C_QUIET, "最近使用");
     }
-    render_button(fb, stride, WU_FX(WU_RX), WU_FY(WU_ADD_Y), WU_RW, WU_BTN_H, C_GO, C_GO_E, "ADD A NETWORK", 3);
+    render_button(fb, stride, WU_FX(WU_RX), WU_FY(WU_ADD_Y), WU_RW, WU_BTN_H, C_GO, C_GO_E, "添加网络", 3);
     render_big_still_end(fb, key);
 }
 static int updates_wide_tap(float x, float y) {                  /* frame px */
@@ -362,17 +362,17 @@ void render_updates_page(uint16_t *fb, int stride) {
     /* 0.4.1: the code a keeper gives Turbo (/crew add), and once the crew
        check said yes, the words say so (never the color alone) */
     char code[NET_CODE_LEN + 1];
-    if (net_port_board_code(code)) info_row(fb, stride, 2, net_port_crew() ? "HATCHERY CREW" : "BOARD CODE", code);
-    render_button(fb, stride, UPD_CHECK_X, UPD_CHECK_Y, UPD_CHECK_W, UPD_CHECK_H, C_GO, C_GO_E, "CHECK FOR UPDATES", 2);
-    render_text(fb, stride, UPD_X, UPD_TEXT_Y, 2, C_QUIET, "WHILE UPDATING, THE BOARD");      /* Strato's words, 2026-11-04 */
-    render_text(fb, stride, UPD_X, UPD_TEXT_Y + 20, 2, C_QUIET, "PAUSES AND REBOOTS ITSELF");
+    if (net_port_board_code(code)) info_row(fb, stride, 2, net_port_crew() ? "孵化团队" : "主板代码", code);
+    render_button(fb, stride, UPD_CHECK_X, UPD_CHECK_Y, UPD_CHECK_W, UPD_CHECK_H, C_GO, C_GO_E, "检查更新", 2);
+    render_text(fb, stride, UPD_X, UPD_TEXT_Y, 2, C_QUIET, "更新时，主板");      /* Strato's words, 2026-11-04 */
+    render_text(fb, stride, UPD_X, UPD_TEXT_Y + 20, 2, C_QUIET, "会暂停并重启");
     {   /* THE WI-FI DOOR: a settings tile across the page - the picture, a small name over what is saved, the arrow that says it opens */
         const int nets = net_port_creds_count(), y = UPD_DOOR_Y;
         render_button(fb, stride, UPD_X, y, UPD_W, UPD_DOOR_H, C_INNER, C_DIM, "", 2);
         wifi_mark(fb, stride, UPD_X + 25, y + 28, C_EDGE);
-        if (!nets) snprintf(line, sizeof line, "NO NETWORK SAVED");
-        else snprintf(line, sizeof line, "%d NETWORK%s SAVED", nets, nets == 1 ? "" : "S");
-        render_text(fb, stride, UPD_X + 50, y + 6, 1, C_QUIET, "WI-FI");
+        if (!nets) snprintf(line, sizeof line, "未保存网络");
+        else snprintf(line, sizeof line, "%d个网络已保存", nets);
+        render_text(fb, stride, UPD_X + 50, y + 6, 1, C_QUIET, "无线网");
         render_text(fb, stride, UPD_X + 50, y + 18, 2, C_TEXT, line);
         for (int i = 0; i < 7; i++) render_rect(fb, stride, UPD_X + UPD_W - 19 + i, y + UPD_DOOR_H / 2 - (6 - i), 1, 2 * (6 - i) + 1, C_EDGE);
     }
@@ -517,7 +517,7 @@ static void kb_key(int cell) {
     }
 }
 static void draw_keyboard(uint16_t *fb, int stride) {
-    static const char *const FK_LABEL[7] = { "MORE", "DEL", "", "CAPS", "123", "BACK", "JOIN" };
+    static const char *const FK_LABEL[7] = { "更多", "DEL", "", "CAPS", "123", "返回", "JOIN" };
     for (int cell = 0; cell < UPD_KB_COLS * UPD_KB_ROWS; cell++) {
         int x = UPD_KB_X + (cell % UPD_KB_COLS) * UPD_KB_PX, y = UPD_KB_Y + (cell / UPD_KB_COLS) * UPD_KB_PY;
         if (cell < KB_CHARS) {
@@ -588,11 +588,11 @@ static void busy(const char *title) {
 #endif
 }
 #ifdef TANK_P4
-void update_show_wait(void) { busy("ONE MOMENT"); s.wait = true; }   /* (0.4.4, Strato's words 11-27; no CANCEL: nothing reads a tap now) */
+void update_show_wait(void) { busy("稍等"); s.wait = true; }   /* (0.4.4, Strato's words 11-27; no CANCEL: nothing reads a tap now) */
 #endif
-static void start_scan(void)    { net_port_scan_start(); s.n_aps = 0; s.list_page = 0; go(STEP_SCANNING, UPD_PG_BUSY); busy("LOOKING FOR NETWORKS"); }
-static void start_connect(void) { net_port_connect_start(s.ssid, s.pass); go(STEP_CONNECTING, UPD_PG_BUSY); busy("CONNECTING TO"); }
-static void start_check(void)   { net_port_check_start(); s.have_m = false; go(STEP_CHECKING, UPD_PG_BUSY); busy("CHECKING FOR UPDATES"); }
+static void start_scan(void)    { net_port_scan_start(); s.n_aps = 0; s.list_page = 0; go(STEP_SCANNING, UPD_PG_BUSY); busy("搜索网络中"); }
+static void start_connect(void) { net_port_connect_start(s.ssid, s.pass); go(STEP_CONNECTING, UPD_PG_BUSY); busy("正在连接"); }
+static void start_check(void)   { net_port_check_start(); s.have_m = false; go(STEP_CHECKING, UPD_PG_BUSY); busy("正在检查更新"); }
 static void start_install(void) { net_port_install_start(); go(STEP_INSTALLING, UPD_PG_BUSY); busy("DOWNLOADING"); s.percent = 0; }
 static void leave(int outcome)  { s.outcome = outcome; s.step = STEP_NONE; }
 static void type_password(bool fresh);
@@ -606,12 +606,12 @@ static void seek_pick(void) {
     if (net_port_scan_saved(&s.tried, s.ssid, s.pass) >= 0) { s.secured = s.pass[0] != 0; start_connect(); return; }
     net_port_creds_get(s.ssid, s.pass); s.secured = s.pass[0] != 0;   /* TRY AGAIN starts over, from the one used last */
     s.sought = false; wifi_names_clear(&s.tried);
-    message("NO SIGNAL", "NO SAVED NETWORK", false, "IS IN RANGE", "TRY AGAIN", ACT_RETRY_CONNECT, "OTHER NETWORK", ACT_SCAN);
+    message("无信号", "无已存网络", false, "在范围内", "重试", ACT_RETRY_CONNECT, "其他网络", ACT_SCAN);
 }
 static void seek_next(void) {
     if (s.sought) { wifi_names_add(&s.tried, s.ssid); seek_pick(); return; }   /* (the scan's answer stands for the rest of the list) */
     s.sought = true; wifi_names_clear(&s.tried);
-    net_port_scan_start(); go(STEP_SEEKING, UPD_PG_BUSY); busy("LOOKING FOR NETWORKS");
+    net_port_scan_start(); go(STEP_SEEKING, UPD_PG_BUSY); busy("搜索网络中");
 }
 /* the network picked from the list: its keyboard, or straight on if it is open */
 static void picked_go(void) { if (s.secured) type_password(s.fresh); else { s.pass[0] = 0; start_connect(); } }
@@ -663,31 +663,31 @@ const char *update_typed(void) { return s.pass; }
 /* the PLUG IN page's words. ADD A NETWORK is behind the same battery gate (the radio is the cost, not the download), but it
    is no update: its page does not say UPDATE (the 0.4.2 review; "ADDING A NETWORK NEEDS THE CABLE IN" is 418 px, wider
    than the watch's glass) */
-const char *update_power_title(void) { return s.add ? "PLUG IN FIRST" : "PLUG IN TO UPDATE"; }
-const char *update_power_line(void)  { return s.add ? "THIS NEEDS THE CABLE IN" : "AN UPDATE NEEDS THE CABLE IN"; }
+const char *update_power_title(void) { return s.add ? "先插线" : "插线更新"; }
+const char *update_power_line(void)  { return s.add ? "需要插上线" : "更新需要插线"; }
 
 static void fail(int err) {
     switch (err) {
-    case NET_ERR_NO_SIGNAL: message("NO SIGNAL", s.ssid, true, "IS NOT IN RANGE", "TRY AGAIN", ACT_RETRY_CONNECT, "OTHER NETWORK", ACT_SCAN); break;
-    case NET_ERR_PASSWORD:  message3("NOT ACCEPTED", s.ssid, true, "DID NOT TAKE THE PASSWORD",   /* (0.4.2: it said "<name> / REFUSE THE FIRST TRIES. TRY AGAIN?",
+    case NET_ERR_NO_SIGNAL: message("无信号", s.ssid, true, "不在范围内", "重试", ACT_RETRY_CONNECT, "其他网络", ACT_SCAN); break;
+    case NET_ERR_PASSWORD:  message3("未接受", s.ssid, true, "密码不对",   /* (0.4.2: it said "<name> / REFUSE THE FIRST TRIES. TRY AGAIN?",
                                         34 letters - wider than the watch's glass; TRY AGAIN is still the first button, for the routers that refuse a first try) */
-                                     "TRY AGAIN", ACT_RETRY_CONNECT, "TYPE IT AGAIN", ACT_RETYPE, "OTHER NETWORK", ACT_SCAN); break;
-    case NET_ERR_NO_NET:    message("NO ANSWER", "THE UPDATE SERVER DID NOT", false, "ANSWER. IS THE INTERNET UP?", "TRY AGAIN", ACT_RETRY_CHECK, "OTHER NETWORK", ACT_SCAN); break;
-    case NET_ERR_BAD_MANIFEST: message("ODD ANSWER", "THE UPDATE SERVER SENT", false, "SOMETHING THIS TANK CANNOT READ", "TRY AGAIN", ACT_RETRY_CHECK, NULL, 0); break;
-    case NET_ERR_DOWNLOAD:  message("DOWNLOAD STOPPED", "NOTHING HAS CHANGED", false, "", "TRY AGAIN", ACT_RETRY_INSTALL, NULL, 0); break;
-    case NET_ERR_VERIFY:    message("NOT VERIFIED", "THE UPDATE WAS NOT SIGNED", false, "BY POCKET TANK. NOTHING CHANGED", NULL, 0, NULL, 0); break;
-    case NET_ERR_SPACE:     message("TOO BIG", "THE UPDATE DOES NOT FIT", false, "THIS TANK. NOTHING CHANGED", NULL, 0, NULL, 0); break;
-    case NET_ERR_ABORTED:   message("CANCELED", "NOTHING HAS CHANGED", false, "", NULL, 0, NULL, 0); break;
-    case NET_ERR_RADIO:     message("NO RADIO", "THE WI-FI RADIO DID NOT", false, "START. TRY AGAIN LATER", NULL, 0, NULL, 0); break;
-    case NET_ERR_BOARD:     message("WRONG BOARD", "THIS UPDATE IS FOR", false, "ANOTHER BOARD. NOTHING CHANGED", NULL, 0, NULL, 0); break;
+                                     "重试", ACT_RETRY_CONNECT, "重新输入", ACT_RETYPE, "其他网络", ACT_SCAN); break;
+    case NET_ERR_NO_NET:    message("无回应", "更新服务器没有", false, "回应，联网了吗？", "重试", ACT_RETRY_CHECK, "其他网络", ACT_SCAN); break;
+    case NET_ERR_BAD_MANIFEST: message("回应异常", "更新服务器发来", false, "鱼缸读不懂的内容", "重试", ACT_RETRY_CHECK, NULL, 0); break;
+    case NET_ERR_DOWNLOAD:  message("下载中断", "什么都没变", false, "", "重试", ACT_RETRY_INSTALL, NULL, 0); break;
+    case NET_ERR_VERIFY:    message("未验证", "更新没有签名", false, "非官方签名，内容没变", NULL, 0, NULL, 0); break;
+    case NET_ERR_SPACE:     message("太大了", "更新装不下", false, "装不下，什么都没变", NULL, 0, NULL, 0); break;
+    case NET_ERR_ABORTED:   message("CANCELED", "什么都没变", false, "", NULL, 0, NULL, 0); break;
+    case NET_ERR_RADIO:     message("无线没开", "无线模块没有", false, "启动，稍后再试", NULL, 0, NULL, 0); break;
+    case NET_ERR_BOARD:     message("主板不对", "这个更新是给", false, "别的主板，什么都没变", NULL, 0, NULL, 0); break;
 #ifdef TANK_P4
-    case NET_ERR_LATER:     message("NETWORK SAVED", "THIS TANK CAN SAVE A NETWORK", false, "AND CHECK THE TIME.", NULL, 0, NULL, 0);   /* (0.4.4, Strato's */
-                            snprintf(s.line3, sizeof s.line3, "UPDATES OVER WIFI FOR HOME TANK");                                    /*  words 11-28, on the 10.1: */
-                            snprintf(s.line4, sizeof s.line4, "COMING SOON."); break;                                                /*  "NOT YET" read as wrong) */
-    case NET_ERR_RADIO_UPDATE: message("NOT YET", "THE RADIO CHIP NEEDS ITS UPDATE.", false, "LEAVE THE TANK SWIMMING A FEW", NULL, 0, NULL, 0);   /* (0.4.4, Strato's */
-                            snprintf(s.line3, sizeof s.line3, "MINUTES, THEN TRY AGAIN."); break;                               /*  words 11-27) */
+    case NET_ERR_LATER:     message("网络已保存", "鱼缸能保存网络", false, "并对时。", NULL, 0, NULL, 0);   /* (0.4.4, Strato's */
+                            snprintf(s.line3, sizeof s.line3, "家用鱼缸无线更新");                                    /*  words 11-28, on the 10.1: */
+                            snprintf(s.line4, sizeof s.line4, "即将推出。"); break;                                                /*  "NOT YET" read as wrong) */
+    case NET_ERR_RADIO_UPDATE: message("还没", "无线芯片要先更新。", false, "让鱼缸先游一会儿", NULL, 0, NULL, 0);   /* (0.4.4, Strato's */
+                            snprintf(s.line3, sizeof s.line3, "几分钟后再试。"); break;                               /*  words 11-27) */
 #endif
-    default:                message("SOMETHING WENT WRONG", "NOTHING HAS CHANGED", false, "", "TRY AGAIN", ACT_SCAN, NULL, 0); break;
+    default:                message("出问题了", "什么都没变", false, "", "重试", ACT_SCAN, NULL, 0); break;
     }
 }
 static void act(int a) {
@@ -724,7 +724,7 @@ void update_tick(float dt) {
         if (st == NET_DONE) {
             s.n_aps = net_port_scan_results(s.aps, NET_SCAN_MAX); s.list_page = 0;
             if (s.n_aps) go(STEP_LIST, UPD_PG_SCAN);
-            else message("NO NETWORKS", "NOTHING IN RANGE.", false, "IS THE ROUTER ON?", "LOOK AGAIN", ACT_SCAN, NULL, 0);
+            else message("没有网络", "附近没有网络。", false, "路由器开了吗？", "再找找", ACT_SCAN, NULL, 0);
         } else if (st == NET_FAILED) fail(net_port_fail_reason());
         break;
     case STEP_CONNECTING:
@@ -749,10 +749,10 @@ void update_tick(float dt) {
         if (st == NET_DONE && m) {
             s.m = *m; s.have_m = true;
             if (strcmp(m->board, update_target_board()) != 0)   /* another board's manifest (2026-10-02): never offered */
-                message("WRONG BOARD", "THIS UPDATE IS FOR", false, "ANOTHER BOARD. NOTHING CHANGED", NULL, 0, NULL, 0);
-            else if (!crossgrade() && !newer(m)) { message("UP TO DATE", "YOUR TANK HAS THE LATEST", false, "VERSION", NULL, 0, NULL, 0); s.step = STEP_UP_TO_DATE; }
+                message("主板不对", "这个更新是给", false, "别的主板，什么都没变", NULL, 0, NULL, 0);
+            else if (!crossgrade() && !newer(m)) { message("已是最新", "鱼缸已是最新", false, "VERSION", NULL, 0, NULL, 0); s.step = STEP_UP_TO_DATE; }
             else if (m->needs_cable || (min_from_num(m) && min_from_num(m) > (uint32_t)PT_RELEASE_NUM))
-                message("NEEDS THE CABLE", "THIS UPDATE IS INSTALLED", false, "FROM POCKETANK.COM/INSTALL", NULL, 0, NULL, 0);
+                message("需要插线", "这个更新要从", false, "FROM POCKETANK.COM/INSTALL", NULL, 0, NULL, 0);
             else go(STEP_OFFER, UPD_PG_OFFER);
         } else if (st == NET_FAILED) fail(net_port_fail_reason());
         break; }
@@ -763,7 +763,7 @@ void update_tick(float dt) {
         int pct = s.percent;
         st = net_port_install_state(&pct);
         s.percent = pct;
-        if (st == NET_DONE) go(STEP_RESTART, UPD_PG_BUSY), busy("INSTALLED"), s.percent = 100;
+        if (st == NET_DONE) go(STEP_RESTART, UPD_PG_BUSY), busy("已安装"), s.percent = 100;
         else if (st == NET_FAILED) fail(net_port_fail_reason());
         break; }
     case STEP_RESTART:
@@ -818,8 +818,8 @@ int update_hit(float x, float y) {
 const char *update_hit_name(int id) {
     static char buf[24];
     switch (id) {
-    case HIT_NONE: return "none"; case HIT_BACK: return "BACK TO TANK"; case HIT_CANCEL: return "CANCEL";
-    case HIT_RESCAN: return "SCAN AGAIN"; case HIT_YES: return "UPDATE"; case HIT_NO: return "NOT NOW";
+    case HIT_NONE: return "none"; case HIT_BACK: return "回鱼缸"; case HIT_CANCEL: return "取消";
+    case HIT_RESCAN: return "重新扫描"; case HIT_YES: return "UPDATE"; case HIT_NO: return "暂不";
     case HIT_PRIMARY: return s.primary ? s.primary : "primary"; case HIT_SECONDARY: return s.secondary ? s.secondary : "secondary";
     case HIT_TERTIARY: return s.tertiary ? s.tertiary : "tertiary";
     case HIT_PG_UP: return "page up"; case HIT_PG_DOWN: return "page down";
@@ -856,7 +856,7 @@ static void activate(int id) {
                NETWORK is the list again; BACK TO TANK leaves all three (FORGET on the UPDATES page picks another) */
             char victim[NET_SSID_MAX + 1];
             if (net_port_creds_replaces(s.ssid, victim))
-                message("THREE NETWORKS SAVED", victim, true, "WILL BE FORGOTTEN TO MAKE ROOM", "OK", ACT_REPLACE_OK, "OTHER NETWORK", ACT_LIST);
+                message("已存三个网络", victim, true, "要忘掉一个腾地方", "确定", ACT_REPLACE_OK, "其他网络", ACT_LIST);
             else picked_go();
         }
         break; }
@@ -929,11 +929,11 @@ static void wrap2(const char *src, char *l1, char *l2, size_t cap) {   /* two li
     if (strlen(rest) > lim) { l2[lim - 3] = '.'; l2[lim - 2] = '.'; l2[lim - 1] = '.'; l2[lim] = 0; }
 }
 void render_clock_sync(uint16_t *fb, int stride, double clock) {   /* the loading screen's look (10-31): the tank's WAKING THE TANK follows on the same water */
-    render_loading(fb, stride, "WAKING UP", clock, "CHECKING THE TIME");
+    render_loading(fb, stride, "正在唤醒", clock, "正在对时");
 }
 #ifdef TANK_P4
 void render_clock_sync_line(uint16_t *fb, int stride, double clock, const char *line) {
-    render_loading(fb, stride, "WAKING UP", clock, line && *line ? line : "CHECKING THE TIME");
+    render_loading(fb, stride, "正在唤醒", clock, line && *line ? line : "正在对时");
 }
 #endif
 #ifdef TANK_P4
@@ -1048,16 +1048,16 @@ static void render_update_wide(uint16_t *fb, int stride, double clock) {
     switch (s.page) {
     case UPD_PG_POWER:
         wm_text_c(fb, stride, WM_MY - 200, 4, C_TEXT, update_power_title());
-        snprintf(line, sizeof line, "THE BATTERY IS AT %d%%", s.battery_pct);
+        snprintf(line, sizeof line, "电量 %d%%", s.battery_pct);
         wm_text_c(fb, stride, WM_MY - 136, 3, C_CAPT, line);
         wm_text_c(fb, stride, WM_MY - 100, 3, C_QUIET, update_power_line());
-        wm_btn(fb, stride, WM_BTN_MID_X, WM_BTN_Y, C_INNER, C_EDGE, "BACK TO TANK");
+        wm_btn(fb, stride, WM_BTN_MID_X, WM_BTN_Y, C_INNER, C_EDGE, "回鱼缸");
         break;
     case UPD_PG_BUSY:
         wm_text_c(fb, stride, WM_MY - 200, 4, C_TEXT, s.title);
         if (s.step == STEP_CONNECTING) wm_atext_c(fb, stride, WM_MY - 136, 3, C_CAPT, s.ssid);
         else if (s.step == STEP_INSTALLING || s.step == STEP_RESTART) {
-            snprintf(line, sizeof line, "VERSION %s", s.m.release); wm_text_c(fb, stride, WM_MY - 136, 3, C_CAPT, line);
+            snprintf(line, sizeof line, "版本 %s", s.m.release); wm_text_c(fb, stride, WM_MY - 136, 3, C_CAPT, line);
         }
         if (s.percent >= 0) {                                 /* the bar */
             const int BW = 640, BX = WM_CX - BW / 2, BY = WM_MY - 40, BH = 28;
@@ -1065,16 +1065,16 @@ static void render_update_wide(uint16_t *fb, int stride, double clock) {
             render_rect(fb, stride, WU_FX(BX + 3), WU_FY(BY + 3), (BW - 6) * s.percent / 100, BH - 6, C_EDGE);
             snprintf(line, sizeof line, "%d%%", s.percent); wm_text_c(fb, stride, BY + 46, 3, C_TEXT, line);
             if (s.step == STEP_RESTART) wm_text_c(fb, stride, WM_MY + 80, 3, C_CAPT, "RESTARTING");
-            else wm_text_c(fb, stride, WM_MY + 80, 3, C_QUIET, "KEEP THE TANK ON");
+            else wm_text_c(fb, stride, WM_MY + 80, 3, C_QUIET, "别关鱼缸");
         } else {                                              /* the spinner, twice the pocket's */
             const int lit = (int)(clock * 8) & 7;
             static const int DX[8] = { 0, 26, 36, 26, 0, -26, -36, -26 }, DY[8] = { -36, -26, 0, 26, 36, 26, 0, -26 };
             for (int i = 0; i < 8; i++) render_rect(fb, stride, WU_FX(WM_CX + DX[i] - 6), WU_FY(WM_MY + DY[i] - 6), 12, 12, i == lit ? C_EDGE : (i + 7) % 8 == lit ? 0x5a8a94 : C_DIM);
         }
-        if (s.step != STEP_RESTART && !s.wait) wm_btn(fb, stride, WM_BTN_MID_X, WM_BTN_Y, C_INNER, C_EDGE, "CANCEL");
+        if (s.step != STEP_RESTART && !s.wait) wm_btn(fb, stride, WM_BTN_MID_X, WM_BTN_Y, C_INNER, C_EDGE, "取消");
         break;
     case UPD_PG_SCAN: {
-        wm_text_c(fb, stride, BIG_WC_Y + 22, 4, C_TEXT, "CHOOSE YOUR NETWORK");
+        wm_text_c(fb, stride, BIG_WC_Y + 22, 4, C_TEXT, "选择网络");
         const int pages = wm_pages(), rw = WM_W - (pages > 1 ? WM_ARROW_W + 12 : 0);
         for (int r = 0; r < WM_ROWS; r++) {
             const int i = s.list_page * WM_ROWS + r; if (i >= s.n_aps) break;
@@ -1094,12 +1094,12 @@ static void render_update_wide(uint16_t *fb, int stride, double clock) {
             wm_chevron(fb, stride, cx, y1 + 14, false, s.list_page < pages - 1 ? C_EDGE : C_DIM);
             for (int i = 0; i < pages; i++) render_rect(fb, stride, WU_FX(cx - 4), WU_FY((WM_ROW_Y0 + y1 + WM_ROW_H) / 2 - pages * 8 + i * 16), 8, 8, i == s.list_page ? C_EDGE : C_DIM);
         }
-        wm_btn(fb, stride, WM_BTN_L_X, WM_LIST_Y, C_INNER, C_EDGE, "BACK TO TANK");
-        wm_btn(fb, stride, WM_BTN_R_X, WM_LIST_Y, C_INNER, C_EDGE, "SCAN AGAIN");
+        wm_btn(fb, stride, WM_BTN_L_X, WM_LIST_Y, C_INNER, C_EDGE, "回鱼缸");
+        wm_btn(fb, stride, WM_BTN_R_X, WM_LIST_Y, C_INNER, C_EDGE, "重新扫描");
         break; }
     case UPD_PG_PASSWORD: {
-        render_text(fb, stride, WU_FX(WM_X), WU_FY(WM_KB_T), 3, C_CAPT, "PASSWORD FOR");
-        update_text(fb, stride, WU_FX(WM_X + render_text_w("PASSWORD FOR", 3) + 18), WU_FY(WM_KB_T), 3, C_TEXT, s.ssid);
+        render_text(fb, stride, WU_FX(WM_X), WU_FY(WM_KB_T), 3, C_CAPT, "密码：");
+        update_text(fb, stride, WU_FX(WM_X + render_text_w("密码：", 3) + 18), WU_FY(WM_KB_T), 3, C_TEXT, s.ssid);
         /* the field */
         render_rect(fb, stride, WU_FX(WM_X), WU_FY(WM_FIELD_Y), WM_W, WM_FIELD_H, C_PANEL); render_rect_edge(fb, stride, WU_FX(WM_X), WU_FY(WM_FIELD_Y), WM_W, WM_FIELD_H, C_INNER);
         const char *p = s.pass; const size_t n = strlen(p);
@@ -1111,7 +1111,7 @@ static void render_update_wide(uint16_t *fb, int stride, double clock) {
         char count[12]; snprintf(count, sizeof count, "%d", (int)n);
         render_text(fb, stride, WU_FX(WM_X + WM_W - render_text_w(count, 2) - 4), WU_FY(WM_KB_T + 4), 2, C_QUIET, count);
         /* the keys */
-        static const char *const FK_LABEL[7] = { "MORE", "DEL", "", "CAPS", "123", "BACK", "JOIN" };
+        static const char *const FK_LABEL[7] = { "更多", "DEL", "", "CAPS", "123", "返回", "JOIN" };
         for (int cell = 0; cell < UPD_KB_COLS * UPD_KB_ROWS; cell++) {
             const int x = WU_FX(WM_X + (cell % UPD_KB_COLS) * WM_KB_PX), y = WU_FY(WM_KB_Y + (cell / UPD_KB_COLS) * WM_KB_PY);
             if (cell < KB_CHARS) {
@@ -1134,30 +1134,30 @@ static void render_update_wide(uint16_t *fb, int stride, double clock) {
         break; }
     case UPD_PG_OFFER: {
         const char *own = crossgrade() ? pt_board_words(update_target_board()) : NULL;
-        if (own) snprintf(line, sizeof line, "%s VERSION", own);
-        wm_text_c(fb, stride, WM_MY - 200, 4, C_TEXT, own ? line : "UPDATE READY");
+        if (own) snprintf(line, sizeof line, "%s版本", own);
+        wm_text_c(fb, stride, WM_MY - 200, 4, C_TEXT, own ? line : "更新就绪");
         const uint32_t bytes = s.m.app_size + (s.m.model_offered ? s.m.model_size : 0);
-        snprintf(line, sizeof line, "VERSION %s %s, %.1f MB", s.m.release, PT_RELEASE_STAGE, bytes / 1048576.0);
+        snprintf(line, sizeof line, "版本 %s %s，%.1f MB", s.m.release, PT_RELEASE_STAGE, bytes / 1048576.0);
         wm_text_c(fb, stride, WM_MY - 136, 3, C_CAPT, line);
         char l1[32], l2[32];
-        if (own) { snprintf(l1, sizeof l1, "MADE FOR THIS BOARD"); snprintf(l2, sizeof l2, "YOUR FISH STAY"); }
+        if (own) { snprintf(l1, sizeof l1, "专为这块主板"); snprintf(l2, sizeof l2, "鱼都在"); }
         else wrap2(s.m.note, l1, l2, sizeof l1);
         wm_text_c(fb, stride, WM_MY - 72, 3, C_TEXT, l1);
         if (l2[0]) wm_text_c(fb, stride, WM_MY - 38, 3, C_TEXT, l2);
         const int secs = (int)(bytes / 120000) + 10;
-        if (secs < 90) snprintf(line, sizeof line, "IT TAKES ABOUT A MINUTE");
-        else snprintf(line, sizeof line, "IT TAKES ABOUT %d MINUTES", (secs + 30) / 60);
+        if (secs < 90) snprintf(line, sizeof line, "大约一分钟");
+        else snprintf(line, sizeof line, "大约 %d 分钟", (secs + 30) / 60);
         wm_text_c(fb, stride, WM_MY + 40, 3, C_QUIET, line);
-        wm_text_c(fb, stride, WM_MY + 74, 3, C_QUIET, "THE TANK RESTARTS BY ITSELF");
+        wm_text_c(fb, stride, WM_MY + 74, 3, C_QUIET, "鱼缸会自动重启");
         {   /* HOLD TO UPDATE: the fill grows across the button as the finger stays */
-            const char *lb = "HOLD TO UPDATE";
+            const char *lb = "按住更新";
             float f = s.holding ? (s.t - s.hold_t0) / UPD_HOLD_S : 0; if (f > 1) f = 1;
             render_rect(fb, stride, WU_FX(WM_BTN_L_X), WU_FY(WM_BTN_Y), WM_BTN_W, WM_BTN_H, C_GO);
             if (f > 0) render_rect(fb, stride, WU_FX(WM_BTN_L_X), WU_FY(WM_BTN_Y), (int)(WM_BTN_W * f), WM_BTN_H, C_FILL);
             render_rect_edge(fb, stride, WU_FX(WM_BTN_L_X), WU_FY(WM_BTN_Y), WM_BTN_W, WM_BTN_H, C_GO_E);
             render_text(fb, stride, WU_FX(WM_BTN_L_X + (WM_BTN_W - render_text_w(lb, 3)) / 2), WU_FY(WM_BTN_Y + (WM_BTN_H - 21) / 2), 3, C_TEXT, lb);
         }
-        wm_btn(fb, stride, WM_BTN_R_X, WM_BTN_Y, C_INNER, C_EDGE, "NOT NOW");
+        wm_btn(fb, stride, WM_BTN_R_X, WM_BTN_Y, C_INNER, C_EDGE, "暂不");
         break; }
     case UPD_PG_MESSAGE: {
         wm_text_c(fb, stride, WM_MY - 200, 4, C_TEXT, s.title);
@@ -1166,14 +1166,14 @@ static void render_update_wide(uint16_t *fb, int stride, double clock) {
         if (s.line3[0]) wm_text_c(fb, stride, WM_MY - 68, 3, C_CAPT, s.line3);
         if (s.line4[0]) wm_text_c(fb, stride, WM_MY - 34, 3, C_CAPT, s.line4);
         if (s.step == STEP_UP_TO_DATE) {
-            snprintf(line, sizeof line, "VERSION %s %s", PT_RELEASE, PT_RELEASE_STAGE); wm_text_c(fb, stride, WM_MY - 40, 3, C_QUIET, line);
+            snprintf(line, sizeof line, "版本 %s %s", PT_RELEASE, PT_RELEASE_STAGE); wm_text_c(fb, stride, WM_MY - 40, 3, C_QUIET, line);
             float left = 1.0f - s.t / UPD_UP_TO_DATE_S; if (left < 0) left = 0;
             render_rect(fb, stride, WU_FX(WM_CX - 320), WU_FY(WM_MY + 20), (int)(640 * left), 3, C_INNER);
         }
         if (s.primary)   wm_btn(fb, stride, wm_primary_x(), WM_BTN_A_Y, C_GO, C_GO_E, s.primary);
         if (s.secondary) wm_btn(fb, stride, WM_BTN_R_X, WM_BTN_A_Y, C_INNER, C_EDGE, s.secondary);
         if (s.tertiary)  wm_btn(fb, stride, WM_BTN_L_X, WM_BTN_Y, C_INNER, C_EDGE, s.tertiary);
-        wm_btn(fb, stride, s.tertiary ? WM_BTN_R_X : WM_BTN_MID_X, WM_BTN_Y, C_INNER, C_EDGE, "BACK TO TANK");
+        wm_btn(fb, stride, s.tertiary ? WM_BTN_R_X : WM_BTN_MID_X, WM_BTN_Y, C_INNER, C_EDGE, "回鱼缸");
         break; }
     default: break;
     }
@@ -1188,16 +1188,16 @@ void render_update(uint16_t *fb, int stride, double clock) {
     switch (s.page) {
     case UPD_PG_POWER:
         text_c(fb, stride, 96, 3, C_TEXT, update_power_title());
-        snprintf(line, sizeof line, "THE BATTERY IS AT %d%%", s.battery_pct);
+        snprintf(line, sizeof line, "电量 %d%%", s.battery_pct);
         text_c(fb, stride, 150, 2, C_CAPT, line);
         text_c(fb, stride, 176, 2, C_QUIET, update_power_line());
-        render_button(fb, stride, UPD_BTN_MID_X, UPD_BTN_Y, UPD_BTN_W, UPD_BTN_H, C_INNER, C_EDGE, "BACK TO TANK", 2);
+        render_button(fb, stride, UPD_BTN_MID_X, UPD_BTN_Y, UPD_BTN_W, UPD_BTN_H, C_INNER, C_EDGE, "回鱼缸", 2);
         break;
     case UPD_PG_BUSY:
         text_c(fb, stride, 96, 3, C_TEXT, s.title);
         if (s.step == STEP_CONNECTING) atext_c(fb, stride, 134, 2, C_CAPT, s.ssid);
         else if (s.step == STEP_INSTALLING || s.step == STEP_RESTART) {
-            snprintf(line, sizeof line, "VERSION %s", s.m.release); text_c(fb, stride, 134, 2, C_CAPT, line);
+            snprintf(line, sizeof line, "版本 %s", s.m.release); text_c(fb, stride, 134, 2, C_CAPT, line);
         }
         if (s.percent >= 0) {                                 /* the bar */
             const int BX = 64, BW = 320, BY = 196, BH = 16;
@@ -1205,12 +1205,12 @@ void render_update(uint16_t *fb, int stride, double clock) {
             render_rect(fb, stride, BX + 2, BY + 2, (BW - 4) * s.percent / 100, BH - 4, C_EDGE);
             snprintf(line, sizeof line, "%d%%", s.percent); text_c(fb, stride, BY + 26, 2, C_TEXT, line);
             if (s.step == STEP_RESTART) text_c(fb, stride, 252, 2, C_CAPT, "RESTARTING");
-            else text_c(fb, stride, 252, 2, C_QUIET, "KEEP THE TANK ON");
+            else text_c(fb, stride, 252, 2, C_QUIET, "别关鱼缸");
         } else spinner(fb, stride, CX, 214, clock);
-        if (s.step != STEP_RESTART) render_button(fb, stride, UPD_BTN_MID_X, UPD_BTN_Y, UPD_BTN_W, UPD_BTN_H, C_INNER, C_EDGE, "CANCEL", 2);
+        if (s.step != STEP_RESTART) render_button(fb, stride, UPD_BTN_MID_X, UPD_BTN_Y, UPD_BTN_W, UPD_BTN_H, C_INNER, C_EDGE, "取消", 2);
         break;
     case UPD_PG_SCAN: {
-        text_c(fb, stride, 22, 2, C_CAPT, "CHOOSE YOUR NETWORK");
+        text_c(fb, stride, 22, 2, C_CAPT, "选择网络");
         int pages = (s.n_aps + UPD_ROWS_PER - 1) / UPD_ROWS_PER;
         for (int r = 0; r < UPD_ROWS_PER; r++) {
             int i = s.list_page * UPD_ROWS_PER + r; if (i >= s.n_aps) break;
@@ -1227,44 +1227,44 @@ void render_update(uint16_t *fb, int stride, double clock) {
             for (int i = 0; i < 4; i++) { render_rect(fb, stride, cx - 3 - i * 3, UPD_ROW_Y0 + UPD_ROWS_PER * UPD_ROW_H - 30 - i * 3, 3, 3, s.list_page < pages - 1 ? C_EDGE : C_DIM); render_rect(fb, stride, cx + i * 3, UPD_ROW_Y0 + UPD_ROWS_PER * UPD_ROW_H - 30 - i * 3, 3, 3, s.list_page < pages - 1 ? C_EDGE : C_DIM); }
             for (int i = 0; i < pages; i++) render_rect(fb, stride, cx - 1, UPD_ROW_Y0 + UPD_ROWS_PER * UPD_ROW_H / 2 - pages * 4 + i * 8, 4, 4, i == s.list_page ? C_EDGE : C_DIM);
         }
-        render_button(fb, stride, UPD_BTN_L_X, UPD_BTN_Y, UPD_BTN_W, UPD_BTN_H, C_INNER, C_EDGE, "BACK TO TANK", 2);
-        render_button(fb, stride, UPD_BTN_R_X, UPD_BTN_Y, UPD_BTN_W, UPD_BTN_H, C_INNER, C_EDGE, "SCAN AGAIN", 2);
+        render_button(fb, stride, UPD_BTN_L_X, UPD_BTN_Y, UPD_BTN_W, UPD_BTN_H, C_INNER, C_EDGE, "回鱼缸", 2);
+        render_button(fb, stride, UPD_BTN_R_X, UPD_BTN_Y, UPD_BTN_W, UPD_BTN_H, C_INNER, C_EDGE, "重新扫描", 2);
         break; }
     case UPD_PG_PASSWORD:
-        render_text(fb, stride, UX + (PAGE_BOWL ? 30 : 0), 22, 2, C_CAPT, "PASSWORD FOR");
-        update_text(fb, stride, UX + (PAGE_BOWL ? 30 : 0) + render_text_w("PASSWORD FOR", 2) + 12, 22, 2, C_TEXT, s.ssid);
+        render_text(fb, stride, UX + (PAGE_BOWL ? 30 : 0), 22, 2, C_CAPT, "密码：");
+        update_text(fb, stride, UX + (PAGE_BOWL ? 30 : 0) + render_text_w("密码：", 2) + 12, 22, 2, C_TEXT, s.ssid);
         draw_field(fb, stride, clock);
         draw_keyboard(fb, stride);
         break;
     case UPD_PG_OFFER: {
         const char *own = crossgrade() ? pt_board_words(update_target_board()) : NULL;   /* this board's own version (0.3.9.3) */
-        if (own) snprintf(line, sizeof line, "%s VERSION", own);
-        text_c(fb, stride, 52, 3, C_TEXT, own ? line : "UPDATE READY");
+        if (own) snprintf(line, sizeof line, "%s版本", own);
+        text_c(fb, stride, 52, 3, C_TEXT, own ? line : "更新就绪");
         uint32_t bytes = s.m.app_size + (s.m.model_offered ? s.m.model_size : 0);
-        snprintf(line, sizeof line, "VERSION %s %s, %.1f MB", s.m.release, PT_RELEASE_STAGE, bytes / 1048576.0);
+        snprintf(line, sizeof line, "版本 %s %s，%.1f MB", s.m.release, PT_RELEASE_STAGE, bytes / 1048576.0);
         text_c(fb, stride, 92, 2, C_CAPT, line);
         char l1[32], l2[32];
-        if (own) { snprintf(l1, sizeof l1, "MADE FOR THIS BOARD"); snprintf(l2, sizeof l2, "YOUR FISH STAY"); }
+        if (own) { snprintf(l1, sizeof l1, "专为这块主板"); snprintf(l2, sizeof l2, "鱼都在"); }
         else wrap2(s.m.note, l1, l2, sizeof l1);
         text_c(fb, stride, 138, 2, C_TEXT, l1);
         if (l2[0]) text_c(fb, stride, 160, 2, C_TEXT, l2);
         int secs = (int)(bytes / 120000) + 10;
-        if (secs < 90) snprintf(line, sizeof line, "IT TAKES ABOUT A MINUTE");
-        else snprintf(line, sizeof line, "IT TAKES ABOUT %d MINUTES", (secs + 30) / 60);
+        if (secs < 90) snprintf(line, sizeof line, "大约一分钟");
+        else snprintf(line, sizeof line, "大约 %d 分钟", (secs + 30) / 60);
         text_c(fb, stride, 208, 2, C_QUIET, line);
-        text_c(fb, stride, 230, 2, C_QUIET, "THE TANK RESTARTS BY ITSELF");
+        text_c(fb, stride, 230, 2, C_QUIET, "鱼缸会自动重启");
         {   /* HOLD TO UPDATE (Strato 11-06): the fill grows across the button as the finger stays, as REMOVE's HOLD TO SELL */
-            const char *lb = "HOLD TO UPDATE";
+            const char *lb = "按住更新";
             float f = s.holding ? (s.t - s.hold_t0) / UPD_HOLD_S : 0; if (f > 1) f = 1;
             render_rect(fb, stride, UPD_BTN_L_X, UPD_BTN_Y, UPD_BTN_W, UPD_BTN_H, C_GO);
             if (f > 0) render_rect(fb, stride, UPD_BTN_L_X, UPD_BTN_Y, (int)(UPD_BTN_W * f), UPD_BTN_H, C_FILL);
             render_rect_edge(fb, stride, UPD_BTN_L_X, UPD_BTN_Y, UPD_BTN_W, UPD_BTN_H, C_GO_E);
             if (PAGE_BOWL) {                                 /* (the bowl's button is narrower: two lines, Strato 11-06) */
-                render_text(fb, stride, UPD_BTN_L_X + (UPD_BTN_W - render_text_w("HOLD TO", 2)) / 2, UPD_BTN_Y + 3, 2, C_TEXT, "HOLD TO");
+                render_text(fb, stride, UPD_BTN_L_X + (UPD_BTN_W - render_text_w("按住", 2)) / 2, UPD_BTN_Y + 3, 2, C_TEXT, "按住");
                 render_text(fb, stride, UPD_BTN_L_X + (UPD_BTN_W - render_text_w("UPDATE", 2)) / 2, UPD_BTN_Y + UPD_BTN_H - 17, 2, C_TEXT, "UPDATE");
             } else render_text(fb, stride, UPD_BTN_L_X + (UPD_BTN_W - render_text_w(lb, 2)) / 2, UPD_BTN_Y + (UPD_BTN_H - 14) / 2, 2, C_TEXT, lb);
         }
-        render_button(fb, stride, UPD_BTN_R_X, UPD_BTN_Y, UPD_BTN_W, UPD_BTN_H, C_INNER, C_EDGE, "NOT NOW", 2);
+        render_button(fb, stride, UPD_BTN_R_X, UPD_BTN_Y, UPD_BTN_W, UPD_BTN_H, C_INNER, C_EDGE, "暂不", 2);
         break; }
     case UPD_PG_CALIB: {
         int tx, ty, i = update_calib_target(&tx, &ty);
@@ -1272,7 +1272,7 @@ void render_update(uint16_t *fb, int stride, double clock) {
         tx -= PAGE_X; ty -= PAGE_Y;                      /* drawn on the page */
         render_rect(fb, stride, tx - 24, ty - 1, 49, 3, C_EDGE); render_rect(fb, stride, tx - 1, ty - 24, 3, 49, C_EDGE);
         render_rect(fb, stride, tx - 4, ty - 4, 9, 9, C_TEXT);
-        snprintf(line, sizeof line, "TAP THE CROSS  %d OF 9", i + 1);
+        snprintf(line, sizeof line, "点十字  %d/9", i + 1);
         text_c(fb, stride, ty < PAGE_H / 2 ? PAGE_H - 60 : 46, 2, C_CAPT, line);
         break; }
     case UPD_PG_MESSAGE: {
@@ -1280,7 +1280,7 @@ void render_update(uint16_t *fb, int stride, double clock) {
         if (s.line1_ascii) atext_c(fb, stride, 134, 2, C_CAPT, s.line1); else text_c(fb, stride, 134, 2, C_CAPT, s.line1);
         if (s.line2[0]) text_c(fb, stride, 156, 2, C_CAPT, s.line2);
         if (s.step == STEP_UP_TO_DATE) {
-            snprintf(line, sizeof line, "VERSION %s %s", PT_RELEASE, PT_RELEASE_STAGE); text_c(fb, stride, 190, 2, C_QUIET, line);
+            snprintf(line, sizeof line, "版本 %s %s", PT_RELEASE, PT_RELEASE_STAGE); text_c(fb, stride, 190, 2, C_QUIET, line);
             float left = 1.0f - s.t / UPD_UP_TO_DATE_S; if (left < 0) left = 0;
             render_rect(fb, stride, UX, 224, (int)(UW * left), 2, C_INNER);
         }
@@ -1288,7 +1288,7 @@ void render_update(uint16_t *fb, int stride, double clock) {
         if (s.primary)   render_button(fb, stride, primary_x(), by, UPD_BTN_W, UPD_BTN_H, C_GO, C_GO_E, s.primary, 2);
         if (s.secondary) render_button(fb, stride, UPD_BTN_R_X, by, UPD_BTN_W, UPD_BTN_H, C_INNER, C_EDGE, s.secondary, 2);
         if (s.tertiary)  render_button(fb, stride, UPD_BTN_L_X, UPD_BTN_Y, UPD_BTN_W, UPD_BTN_H, C_INNER, C_EDGE, s.tertiary, 2);
-        render_button(fb, stride, s.tertiary ? UPD_BTN_R_X : UPD_BTN_MID_X, UPD_BTN_Y, UPD_BTN_W, UPD_BTN_H, C_INNER, C_EDGE, "BACK TO TANK", 2);
+        render_button(fb, stride, s.tertiary ? UPD_BTN_R_X : UPD_BTN_MID_X, UPD_BTN_Y, UPD_BTN_W, UPD_BTN_H, C_INNER, C_EDGE, "回鱼缸", 2);
         break; }
     default: break;
     }

@@ -51,7 +51,7 @@ const jelly_theme_t JELLY_THEMES[JELLY_THEME_N] = {
     { "DEEP",      JLIGHT_BLUE,    23, { { JSP_BLUBBER, 5 }, { JSP_MOON, 7 }, { JSP_BLUBBER, 1 }, { JSP_MOON, 5 }, { JSP_BLUBBER, 7 }, { JSP_MOON, 0 } } },
 };
 _Static_assert(JELLY_THEME_N == SHELF_JELLY_MAX, "a board keeps one jelly tank a theme");
-const char *const JELLY_TANK_NAMES[JELLY_THEME_N] = { "MOONLIT\nJELLIES", "SUNSET\nJELLIES", "DEEP\nJELLIES" };   /* (Strato to approve) */
+const char *const JELLY_TANK_NAMES[JELLY_THEME_N] = { "月光\n水母", "落日\n水母", "深海\n水母" };   /* (Strato to approve) */
 
 void jelly_theme_start(jelly_tank_t *t, int theme) {
     if (theme < 0 || theme >= JELLY_THEME_N) theme = 0;
